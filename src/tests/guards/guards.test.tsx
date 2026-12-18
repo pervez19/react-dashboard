@@ -4,6 +4,7 @@ import { createMemoryRouter, RouterProvider, useLocation, type RouteObject } fro
 import { AuthGuard } from '../../core/guards/AuthGuard';
 import { NoAuthGuard } from '../../core/guards/NoAuthGuard';
 import { RoleGuard } from '../../core/guards/RoleGuard';
+import { ROUTES } from '../../core/constants/appConstants';
 import { Role } from '../../core/enums/RoleEnum';
 import { makeUser, storeWithSession } from '../../setupTests';
 import type { AppStore } from '../../store';
@@ -14,7 +15,7 @@ function Where() {
 }
 
 const routes: RouteObject[] = [
-  { path: '/login', element: <NoAuthGuard><Where /></NoAuthGuard> },
+  { path: ROUTES.LOGIN, element: <NoAuthGuard><Where /></NoAuthGuard> },
   { path: '/unauthorized', element: <Where /> },
   {
     element: <AuthGuard />,
@@ -50,7 +51,7 @@ describe('AuthGuard', () => {
 
   it('redirects unauthenticated users to login', () => {
     renderAt('/dashboard', storeWithSession(null));
-    expect(screen.getByText('at /login')).toBeInTheDocument();
+    expect(screen.getByText(`at ${ROUTES.LOGIN}`)).toBeInTheDocument();
   });
 
   it('renders protected content for authenticated users', () => {
@@ -61,12 +62,12 @@ describe('AuthGuard', () => {
 
 describe('NoAuthGuard', () => {
   it('lets anonymous users see the login page', () => {
-    renderAt('/login', storeWithSession(null));
-    expect(screen.getByText('at /login')).toBeInTheDocument();
+    renderAt(ROUTES.LOGIN, storeWithSession(null));
+    expect(screen.getByText(`at ${ROUTES.LOGIN}`)).toBeInTheDocument();
   });
 
   it('sends authenticated users to the dashboard', () => {
-    renderAt('/login', storeWithSession(session(Role.USER)));
+    renderAt(ROUTES.LOGIN, storeWithSession(session(Role.USER)));
     expect(screen.getByText('at /dashboard')).toBeInTheDocument();
   });
 });

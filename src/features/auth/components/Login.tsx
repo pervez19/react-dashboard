@@ -40,9 +40,9 @@ export default function Login() {
         </Alert>
       )}
 
-      <FormField label="Email" name="email" type="email" autoComplete="email" required autoFocus
+      <FormField size="medium" margin="normal" label="Email" name="email" type="email" autoComplete="email" required autoFocus
         value={values.email} onChange={handleChange} error={errors.email} />
-      <FormField label="Password" name="password" type="password" autoComplete="current-password" required
+      <FormField size="medium" margin="normal" label="Password" name="password" type="password" autoComplete="current-password" required
         value={values.password} onChange={handleChange} error={errors.password} />
 
       <Button type="submit" size="large" loading={isLoading} sx={{ mt: 2 }}>

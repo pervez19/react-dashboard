@@ -1,8 +1,8 @@
 export const APP_NAME = 'Partner Organization';
 
 export const ROUTES = {
-  HOME: '/',
-  LOGIN: '/login',
+  // The site's base URL is the login page; signed-in users are sent on to the dashboard (NoAuthGuard).
+  LOGIN: '/',
   REGISTER: '/register',
   DASHBOARD: '/dashboard',
   UNAUTHORIZED: '/unauthorized',

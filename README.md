@@ -24,7 +24,7 @@ Everything prefixed `VITE_` ships to the browser: never put secrets there.
 | **Login** | `POST /v1/auth/signin` → `{ status, message, data: { uuid, name, email, token, refreshToken, roles: ["ROLE_ADMIN"], ... } }`. The access token and user go to Redux (memory). The refresh token is kept in `sessionStorage` (survives reloads, cleared when the tab closes); never localStorage. `NoAuthGuard` redirects to the page the user asked for, or `/dashboard`. |
 | **API call** | The auth interceptor adds `Authorization: Bearer <token>`, only for our own API origin. A JWT that is about to expire is refreshed first. |
 | **401** | One shared refresh (single-flight in `authService.refreshAccessToken`); every concurrent 401 waits on it, then each request is retried once (`_retry`). Auth endpoints use `skipAuthRefresh`, so a refresh never triggers another refresh. |
-| **Refresh fails** | Auth state is cleared once, a "session expired" notice is shown, and `AuthGuard` redirects to `/login`. |
+| **Refresh fails** | Auth state is cleared once, a "session expired" notice is shown, and `AuthGuard` redirects to the login page (`/`). |
 | **Logout** | `POST /v1/auth/logout` with the bearer token and `{ refreshToken }`, so the server revokes both. Local state is cleared even if that call fails. |
 
 ## Current backend (authentication-services)
@@ -215,7 +215,7 @@ src/tests       unit + integration tests (HTTP faked at the Axios adapter; real 
 assets/styles   global CSS (MUI's theme handles component styling)
 ```
 
-**Pages:** guests can open only `/login` and `/register`; every other URL redirects to login. After sign-in the
+**Pages:** the base URL `/` is the login page; guests can open only `/` and `/register`, every other URL redirects to login. After sign-in the
 user lands on `/dashboard`. Report pages (Partners, Projects, Assignments, Audit Logs) all have one `PageHeader`
 (title + short description) followed by a `Report` (search, filters, actions, table).
 

@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom';
+import { createBrowserRouter, type RouteObject } from 'react-router-dom';
 import { AuthGuard } from './core/guards/AuthGuard';
 import { NoAuthGuard } from './core/guards/NoAuthGuard';
 import { PermissionGuard } from './core/guards/PermissionGuard';
@@ -63,7 +63,6 @@ export const routes: RouteObject[] = [
       {
         element: <DashboardLayout />,
         children: [
-          { path: ROUTES.HOME, element: <Navigate to={ROUTES.DASHBOARD} replace /> },
           ...partnerOrganizationRoutes,
           {
             path: ROUTES.UNAUTHORIZED,

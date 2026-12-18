@@ -99,7 +99,7 @@ const authSlice = createSlice({
 export const { tokenRefreshed, clearAuth } = authSlice.actions;
 export const authReducer = authSlice.reducer;
 
-/** The refresh token could not be used: wipe the session; AuthGuard then redirects to /login. */
+/** The refresh token could not be used: wipe the session; AuthGuard then redirects to the login page. */
 export const sessionExpired = () => (dispatch: Dispatch) => {
   dispatch(clearAuth());
   notificationService.warning('Your session has expired. Please sign in again.');

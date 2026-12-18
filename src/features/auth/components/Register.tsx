@@ -55,14 +55,14 @@ export default function Register() {
         </Alert>
       )}
 
-      <FormField label="Full name" name="name" autoComplete="name" required autoFocus
+      <FormField size="medium" margin="normal" label="Full name" name="name" autoComplete="name" required autoFocus
         value={values.name} onChange={handleChange} error={errors.name} />
-      <FormField label="Email" name="email" type="email" autoComplete="email" required
+      <FormField size="medium" margin="normal" label="Email" name="email" type="email" autoComplete="email" required
         value={values.email} onChange={handleChange} error={errors.email} />
-      <FormField label="Password" name="password" type="password" autoComplete="new-password" required
+      <FormField size="medium" margin="normal" label="Password" name="password" type="password" autoComplete="new-password" required
         value={values.password} onChange={handleChange} error={errors.password}
         helperText="At least 8 characters, with upper- and lower-case letters and a number." />
-      <FormField label="Confirm password" name="confirmPassword" type="password" autoComplete="new-password" required
+      <FormField size="medium" margin="normal" label="Confirm password" name="confirmPassword" type="password" autoComplete="new-password" required
         value={values.confirmPassword} onChange={handleChange} error={errors.confirmPassword} />
 
       <Button type="submit" size="large" loading={submitting} sx={{ mt: 2 }}>

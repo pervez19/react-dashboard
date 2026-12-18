@@ -79,17 +79,17 @@ describe('App (integration)', () => {
     expect(sessionStorage.getItem('auth.refreshToken')).toBe(`rt-for-${DASHBOARD_TOKEN}`);
   });
 
-  it.each(['/', '/partners', '/no-such-page'])('sends a guest who opens %s to the login page', async (path) => {
+  it.each(['/partners', '/no-such-page', '/login'])('sends a guest who opens %s to the login page at the base URL', async (path) => {
     const app = renderApp(path, () => ({ status: 401 }));
     cleanup = app.cleanup;
 
     expect(await screen.findByRole('button', { name: 'Sign in' })).toBeInTheDocument();
-    expect(app.router.state.location.pathname).toBe('/login');
+    expect(app.router.state.location.pathname).toBe('/');
     expect(onlyAuthCalls(app.calls)).toBe(true);
   });
 
   it('validates the login form before calling the API', async () => {
-    const app = renderApp('/login', () => ({ status: 401 }));
+    const app = renderApp('/', () => ({ status: 401 }));
     cleanup = app.cleanup;
 
     await userEvent.click(await screen.findByRole('button', { name: 'Sign in' }));
@@ -98,7 +98,7 @@ describe('App (integration)', () => {
   });
 
   it('shows an inline error for wrong credentials', async () => {
-    cleanup = renderApp('/login', () => ({ status: 401 })).cleanup;
+    cleanup = renderApp('/', () => ({ status: 401 })).cleanup;
     await userEvent.type(await screen.findByLabelText(/email/i), 'ada@example.com');
     await userEvent.type(screen.getByLabelText(/password/i), 'wrong');
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
@@ -127,7 +127,7 @@ describe('App (integration)', () => {
     await userEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }));
 
     expect(await screen.findByLabelText(/email/i)).toBeInTheDocument();
-    expect(app.router.state.location.pathname).toBe('/login');
+    expect(app.router.state.location.pathname).toBe('/');
     const logoutCall = app.calls.find((c) => c.url === API_URLS.AUTH.LOGOUT);
     expect(logoutCall?.headers.get('Authorization')).toBe('Bearer at');
     expect(JSON.parse(logoutCall?.data as string)).toEqual({ refreshToken: 'rt-for-at' });
