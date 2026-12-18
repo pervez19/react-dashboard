@@ -4,7 +4,7 @@ import { Alert, Chip, Divider, Link, Paper, Stack, Typography } from '@mui/mater
 import EditIcon from '@mui/icons-material/EditOutlined';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
 import { Button } from '../../../shared/components/Button/Button';
-import { Spinner } from '../../../shared/components/Spinner/Spinner';
+import { ContentSkeleton } from '../../../core/components/Skeleton/Skeleton';
 import { PageHeader } from '../../../shared/components/PageHeader/PageHeader';
 import { DetailList } from '../../../shared/components/DetailList/DetailList';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog/ConfirmDialog';
@@ -29,7 +29,7 @@ export default function PartnerDetailsPage() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  if (isLoading) return <Spinner fullArea />;
+  if (isLoading) return <ContentSkeleton />;
   if (error || !partner) return <Alert severity="error">{error?.message ?? 'Partner not found.'}</Alert>;
 
   const deletePartner = async () => {

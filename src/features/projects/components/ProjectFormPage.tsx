@@ -3,7 +3,7 @@ import { generatePath, useNavigate, useParams } from 'react-router-dom';
 import { Alert, Grid, MenuItem, Paper, Stack } from '@mui/material';
 import { FormField } from '../../../shared/components/FormField/FormField';
 import { Button } from '../../../shared/components/Button/Button';
-import { Spinner } from '../../../shared/components/Spinner/Spinner';
+import { ContentSkeleton } from '../../../core/components/Skeleton/Skeleton';
 import { PageHeader } from '../../../shared/components/PageHeader/PageHeader';
 import { humanize } from '../../../shared/components/Report';
 import { useApi } from '../../../shared/hooks/useApi';
@@ -73,7 +73,7 @@ function EditProject({ id }: { id: string }) {
   const fetchProject = useCallback((signal: AbortSignal) => projectService.get(accountId, id, signal), [accountId, id]);
   const { data, isLoading, error, reload } = useApi(fetchProject);
 
-  if (isLoading) return <Spinner fullArea />;
+  if (isLoading) return <ContentSkeleton />;
   if (error || !data) return <Alert severity="error">{error?.message ?? 'Project not found.'}</Alert>;
   return <ProjectForm project={data} onReload={reload} />;
 }

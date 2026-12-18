@@ -146,6 +146,7 @@ export function Report<T extends ReportRow>({ config }: { config: ReportConfig<T
           rowActions={rowActions}
           onRowAction={(action, row) => ask(action.confirm, () => action.onClick(row))}
           fill={!!config.fullPage}
+          skeletonRowCount={report.paginate ? report.size : 10}
           gutter={gutter}
         />
 

@@ -7,7 +7,7 @@ import ProjectsIcon from '@mui/icons-material/WorkOutlineOutlined';
 import AssignmentsIcon from '@mui/icons-material/AssignmentTurnedInOutlined';
 import AuditIcon from '@mui/icons-material/HistoryOutlined';
 import { SideMenu, SIDE_MENU_WIDTH } from '../core/components/SideMenu/SideMenu';
-import { Spinner } from '../shared/components/Spinner/Spinner';
+import { ContentSkeleton } from '../core/components/Skeleton/Skeleton';
 import { PAGE_PADDING, ROUTES } from '../core/constants/appConstants';
 import { PERMISSIONS } from '../core/constants/permissions';
 import type { NavItem } from '../shared/types/sharedTypes';
@@ -30,7 +30,7 @@ export default function DashboardLayout() {
         id="main"
         sx={{ flex: 1, minWidth: 0, ml: `${SIDE_MENU_WIDTH}px`, px: PAGE_PADDING.x, py: PAGE_PADDING.y, display: 'flex', flexDirection: 'column' }}
       >
-        <Suspense fallback={<Spinner fullArea />}>
+        <Suspense fallback={<ContentSkeleton />}>
           <Outlet />
         </Suspense>
       </Box>

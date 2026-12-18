@@ -113,8 +113,6 @@ HttpOnly cookie set by the backend would remove it (see the `shortcut:` note in 
 |   |   |   |   `-- Button.tsx
 |   |   |   |-- Modal
 |   |   |   |   `-- Modal.tsx
-|   |   |   |-- Spinner
-|   |   |   |   `-- Spinner.tsx
 |   |   |   |-- EmptyState
 |   |   |   |   `-- EmptyState.tsx
 |   |   |   `-- FormField
@@ -209,7 +207,7 @@ Differences from the originally requested structure:
 
 ```
 src/core        infrastructure: guards, interceptors, services, models, enums, constants, utils, providers, app-chrome components
-src/shared      reusable UI (Button, Modal, Spinner, EmptyState, FormField, PageHeader, Report), hooks, types
+src/shared      reusable UI (Button, Modal, EmptyState, FormField, PageHeader, Report), hooks, types
 src/features    auth and the Partner Organization modules: components, services, types
 src/layouts     AuthLayout (login, register), DashboardLayout (side menu + page)
 src/store       Redux store + auth slice

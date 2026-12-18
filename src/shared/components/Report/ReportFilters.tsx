@@ -15,7 +15,7 @@ interface ReportFiltersProps {
 }
 
 const FIELD_WIDTH = { xs: '100%', sm: 160 };
-const FIELD_SX = { width: FIELD_WIDTH, '& .MuiOutlinedInput-root': { height: 32, fontSize: 13 }, '& .MuiInputLabel-root:not(.MuiInputLabel-shrink)': { fontSize: 13, top: -3 } };
+const FIELD_SX = { width: FIELD_WIDTH };
 
 /** Filter inputs built from the config. Nothing is sent until the user presses Apply (or Enter). */
 export function ReportFilters({ filters, applied, onApply, gutter }: ReportFiltersProps) {
@@ -115,8 +115,8 @@ export function ReportFilters({ filters, applied, onApply, gutter }: ReportFilte
       <Stack direction="row" spacing={0} useFlexGap flexWrap="wrap" sx={{ gap: 1 }} alignItems="center">
         {filters.map(renderFilter)}
         <Stack direction="row" spacing={1}>
-          <Button type="submit" size="small" startIcon={<CheckIcon />} sx={{ height: 32, px: 1.5 }}>Apply</Button>
-          <Button kind={ButtonType.TEXT} size="small" onClick={clear} sx={{ height: 32 }}>Clear all</Button>
+          <Button type="submit" startIcon={<CheckIcon />}>Apply</Button>
+          <Button kind={ButtonType.TEXT} onClick={clear}>Clear all</Button>
         </Stack>
       </Stack>
     </Box>

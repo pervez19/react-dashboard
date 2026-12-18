@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Badge, Box, Checkbox, IconButton, InputAdornment, ListItemText, Menu, MenuItem, Stack, TextField, Tooltip, Typography,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
+import ClearIcon from '@mui/icons-material/Close';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import ViewColumnIcon from '@mui/icons-material/ViewColumnOutlined';
@@ -10,8 +11,6 @@ import DownloadIcon from '@mui/icons-material/FileDownloadOutlined';
 import { Button } from '../Button/Button';
 import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
 import type { BulkAction, HeaderAction, ReportColumn } from './reportTypes';
-
-const SEARCH_DELAY_MS = 400;
 
 /** Square, outlined icon buttons next to the search box. */
 const toolSx = {
@@ -51,14 +50,14 @@ interface ReportToolbarProps<T> {
 export function ReportToolbar<T>(props: ReportToolbarProps<T>) {
   const { columns, hiddenKeys, onToggleColumn, search, onSearch } = props;
   const [searchInput, setSearchInput] = useState(search);
+
+  // A finished term is searched on Enter; an emptied box shows the full list again straight away.
+  const changeSearch = (value: string) => {
+    setSearchInput(value);
+    if (value.trim() === '' && search !== '') onSearch('');
+  };
   const [columnMenu, setColumnMenu] = useState<HTMLElement | null>(null);
 
-  // Debounce: search only after the user stops typing.
-  useEffect(() => {
-    if (searchInput === search) return;
-    const timer = setTimeout(() => onSearch(searchInput), SEARCH_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [searchInput, search, onSearch]);
 
   const visibleCount = columns.length - hiddenKeys.length;
 
@@ -85,14 +84,27 @@ export function ReportToolbar<T>(props: ReportToolbarProps<T>) {
               size="small"
               margin="none"
               value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
+              onChange={(e) => changeSearch(e.target.value)}
+              // Search only when the user presses Enter: one API call per finished search term.
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && searchInput.trim() !== search) onSearch(searchInput.trim());
+              }}
               placeholder={props.searchPlaceholder ?? 'Search...'}
               slotProps={{
                 htmlInput: { 'aria-label': 'Search' },
-                input: { startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment> },
+                input: {
+                  startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment>,
+                  endAdornment: searchInput && (
+                    <InputAdornment position="end">
+                      <IconButton aria-label="Clear search" edge="end" onClick={() => changeSearch('')} sx={{ p: 0.25 }}>
+                        <ClearIcon />
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                },
               }}
               fullWidth={false}
-              sx={{ width: { xs: '100%', sm: 220 }, '& .MuiOutlinedInput-root': { bgcolor: 'background.paper', height: 32, fontSize: 13 } }}
+              sx={{ width: { xs: '100%', sm: 220 }, '& .MuiOutlinedInput-root': { bgcolor: 'background.paper' } }}
             />
           )}
 
@@ -123,7 +135,6 @@ export function ReportToolbar<T>(props: ReportToolbarProps<T>) {
               kind={action.variant === 'outlined' ? ButtonType.SECONDARY : action.variant === 'text' ? ButtonType.TEXT : ButtonType.PRIMARY}
               startIcon={action.icon}
               onClick={action.onClick}
-              sx={{ height: 32 }}
             >
               {action.label}
             </Button>

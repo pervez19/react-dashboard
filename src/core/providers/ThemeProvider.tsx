@@ -30,12 +30,26 @@ const theme = createTheme({
     button: { textTransform: 'none', fontWeight: 600 },
   },
   components: {
-    MuiButton: { defaultProps: { disableElevation: true, size: 'small' } },
+    MuiButton: {
+      defaultProps: { disableElevation: true, size: 'small' },
+      styleOverrides: {
+        // 32px, the same height as the small inputs; 16px icons sit centred next to 13px text.
+        sizeSmall: { minHeight: 32, padding: '4px 12px', fontSize: 13, lineHeight: 1.5 },
+        startIcon: { marginRight: 6, '& > *:nth-of-type(1)': { fontSize: 16 } },
+        endIcon: { marginLeft: 6, '& > *:nth-of-type(1)': { fontSize: 16 } },
+      },
+    },
     MuiIconButton: { defaultProps: { size: 'small' } },
     MuiChip: { defaultProps: { size: 'small' } },
     MuiMenuItem: { defaultProps: { dense: true } },
     MuiPaper: { styleOverrides: { outlined: { borderColor: 'var(--mui-palette-divider)' } } },
     MuiTextField: { defaultProps: { fullWidth: true, margin: 'dense', size: 'small' } },
+    // Small inputs: padding (not a fixed height) sets the 32px, so text, icons and labels stay vertically centred.
+    MuiOutlinedInput: { styleOverrides: { inputSizeSmall: { paddingTop: 6.5, paddingBottom: 6.5, fontSize: 13 } } },
+    MuiInputLabel: {
+      styleOverrides: { sizeSmall: { fontSize: 13, '&:not(.MuiInputLabel-shrink)': { transform: 'translate(14px, 7px) scale(1)' } } },
+    },
+    MuiInputAdornment: { styleOverrides: { root: { color: 'var(--mui-palette-text-secondary)', '& svg': { fontSize: 18 } } } },
   },
 });
 

@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { Link as RouterLink, Outlet } from 'react-router-dom';
 import { Box, Card, CardContent, Typography } from '@mui/material';
-import { Spinner } from '../shared/components/Spinner/Spinner';
+import { LinesSkeleton } from '../core/components/Skeleton/Skeleton';
 import { APP_NAME, ROUTES } from '../core/constants/appConstants';
 
 /** Login / register: centred card, no app navigation. */
@@ -22,7 +22,7 @@ export default function AuthLayout() {
         </Typography>
         <Card variant="outlined">
           <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
-            <Suspense fallback={<Spinner />}>
+            <Suspense fallback={<LinesSkeleton lines={5} />}>
               <Outlet />
             </Suspense>
           </CardContent>

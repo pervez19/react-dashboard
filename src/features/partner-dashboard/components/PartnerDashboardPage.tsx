@@ -4,7 +4,7 @@ import {
   Alert, Box, Card, CardContent, Chip, Grid, LinearProgress, Link, List, ListItem, ListItemText, Stack, Typography,
 } from '@mui/material';
 import { Button } from '../../../shared/components/Button/Button';
-import { Spinner } from '../../../shared/components/Spinner/Spinner';
+import { LinesSkeleton, Loading, Skeleton } from '../../../core/components/Skeleton/Skeleton';
 import { EmptyState } from '../../../shared/components/EmptyState/EmptyState';
 import { PageHeader } from '../../../shared/components/PageHeader/PageHeader';
 import { BADGE_COLORS, humanize } from '../../../shared/components/Report';
@@ -16,9 +16,12 @@ import type { ApiError } from '../../../core/interceptors/errorInterceptor';
 import { useAuth } from '../../../shared/hooks/useAuth';
 import { partnerDashboardService } from '../services/partnerDashboardService';
 
-/** Shows a spinner, an error with Retry, or the content once loaded. */
-function Loadable<T>(props: { data: T | null; isLoading: boolean; error: ApiError | null; reload: () => void; children: (data: T) => ReactNode }) {
-  if (props.isLoading) return <Spinner />;
+/** Shows a shimmering placeholder (text lines unless `skeleton` is given), an error with Retry, or the content. */
+function Loadable<T>(props: {
+  data: T | null; isLoading: boolean; error: ApiError | null; reload: () => void;
+  skeleton?: ReactNode; children: (data: T) => ReactNode;
+}) {
+  if (props.isLoading) return props.skeleton ?? <LinesSkeleton />;
   if (props.error || props.data === null) {
     return (
       <Alert severity="error" action={<Button kind={ButtonType.TEXT} size="small" onClick={props.reload}>Retry</Button>}>
@@ -27,6 +30,18 @@ function Loadable<T>(props: { data: T | null; isLoading: boolean; error: ApiErro
     );
   }
   return <>{props.children(props.data)}</>;
+}
+
+function StatCardsSkeleton() {
+  return (
+    <Loading>
+      <Grid container spacing={2}>
+        {Array.from({ length: 8 }, (_, i) => (
+          <Grid key={i} size={{ xs: 6, md: 3 }}><Skeleton variant="rounded" height={92} /></Grid>
+        ))}
+      </Grid>
+    </Loading>
+  );
 }
 
 function StatCard({ label, value }: { label: string; value: number }) {
@@ -93,7 +108,7 @@ export default function PartnerDashboardPage() {
     <Stack spacing={3}>
       <PageHeader title="Dashboard" subtitle="Figures for your account." />
 
-      <Loadable {...overview}>
+      <Loadable {...overview} skeleton={<StatCardsSkeleton />}>
         {(o) => (
           <Grid container spacing={2}>
             <Grid size={{ xs: 6, md: 3 }}><StatCard label="Total partners" value={o.totalPartners} /></Grid>

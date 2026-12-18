@@ -68,10 +68,28 @@ describe('Report', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Go to next page' }));
     await waitFor(() => expect(fetch).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1 }), expect.any(AbortSignal)));
 
+    // Typing alone calls nothing; Enter searches and goes back to the first page.
+    const callsBefore = fetch.mock.calls.length;
     await userEvent.type(screen.getByRole('textbox', { name: 'Search' }), 'acme');
-    // Search is debounced and goes back to the first page.
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(fetch).toHaveBeenCalledTimes(callsBefore);
+    await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(fetch).toHaveBeenLastCalledWith(
       expect.objectContaining({ page: 0, search: 'acme' }), expect.any(AbortSignal)));
+
+    // The × button empties the box and shows the full list again without Enter.
+    await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect(screen.getByRole('textbox', { name: 'Search' })).toHaveValue('');
+    await waitFor(() => expect(fetch).toHaveBeenLastCalledWith(
+      expect.not.objectContaining({ search: expect.anything() }), expect.any(AbortSignal)));
+    expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeInTheDocument();
+
+    // Deleting the text by hand does the same.
+    await userEvent.type(screen.getByRole('textbox', { name: 'Search' }), 'ac{Enter}');
+    await waitFor(() => expect(fetch).toHaveBeenLastCalledWith(expect.objectContaining({ search: 'ac' }), expect.any(AbortSignal)));
+    await userEvent.clear(screen.getByRole('textbox', { name: 'Search' }));
+    await waitFor(() => expect(fetch).toHaveBeenLastCalledWith(
+      expect.not.objectContaining({ search: expect.anything() }), expect.any(AbortSignal)));
   });
 
   it('hides actions the user has no permission for', async () => {
@@ -111,6 +129,15 @@ describe('Report', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Confirm' }));
     expect(onDelete).toHaveBeenCalledWith(ROWS[0]);
     await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+  });
+
+  it('shows one shimmering placeholder row per row of the page while the first page loads, not the empty state', async () => {
+    const pending = jest.fn(() => new Promise<never>(() => {}));
+    renderReport({ ...baseConfig(fakeFetch()), fetch: pending });
+    const body = await screen.findByRole('rowgroup', { name: 'Loading' });
+    expect(body).toHaveAttribute('aria-busy', 'true');
+    expect(within(body).getAllByRole('row')).toHaveLength(10); // the page size
+    expect(screen.queryByText('No records found')).not.toBeInTheDocument();
   });
 
   it('shows the empty state and the server error', async () => {

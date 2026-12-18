@@ -19,7 +19,7 @@ import NoRecordsIcon from '@mui/icons-material/ContentPasteSearchOutlined';
 import { Button } from '../Button/Button';
 import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
 import { EmptyState } from '../EmptyState/EmptyState';
-import { Spinner } from '../Spinner/Spinner';
+import { Skeleton } from '../../../core/components/Skeleton/Skeleton';
 import { BADGE_COLORS, formatValue, readValue } from './reportUtils';
 import type { ReportColumn, ReportRow, ReportSort, RowAction } from './reportTypes';
 
@@ -42,6 +42,8 @@ interface ReportTableProps<T extends ReportRow> {
   onRowAction: (action: RowAction<T>, row: T) => void;
   /** Stretch to the parent's height; the empty / loading / error state is centred in the space. */
   fill?: boolean;
+  /** Placeholder rows shown on first load: the page size, so the shimmer is as tall as the data will be. */
+  skeletonRowCount: number;
   /** Padding before the first and after the last column, matching the toolbar and footer. */
   gutter?: number | { xs: number; md: number };
 }
@@ -86,9 +88,7 @@ export function ReportTable<T extends ReportRow>(props: ReportTableProps<T>) {
         {props.error}
       </Alert>
     );
-  } else if (rows.length === 0 && props.loading) {
-    state = <Spinner />;
-  } else if (rows.length === 0) {
+  } else if (rows.length === 0 && !props.loading) {
     state = (
       <EmptyState
         icon={<NoRecordsIcon />}
@@ -98,7 +98,20 @@ export function ReportTable<T extends ReportRow>(props: ReportTableProps<T>) {
     );
   }
 
-  const body = state
+  // First load: one shimmering placeholder row per expected row, under the real column headings.
+  const firstLoad = !props.error && rows.length === 0 && props.loading;
+  const cellCount = columns.length + (selectable ? 1 : 0) + (rowActions.length > 0 ? 1 : 0);
+  const skeletonRows = Array.from({ length: props.skeletonRowCount }, (_, r) => (
+    <TableRow key={r}>
+      {Array.from({ length: cellCount }, (_, c) => (
+        <TableCell key={c}><Skeleton variant="text" height={20} width={c === 0 ? '90%' : '80%'} /></TableCell>
+      ))}
+    </TableRow>
+  ));
+
+  const body = firstLoad
+    ? skeletonRows
+    : state
     ? null
     : rows.map((row) => (
         <TableRow key={row.id} hover selected={selectedIds.includes(row.id)}>
@@ -203,7 +216,7 @@ export function ReportTable<T extends ReportRow>(props: ReportTableProps<T>) {
               {rowActions.length > 0 && <TableCell align="right">Actions</TableCell>}
             </TableRow>
           </TableHead>
-          <TableBody>{body}</TableBody>
+          <TableBody aria-busy={firstLoad} aria-label={firstLoad ? 'Loading' : undefined}>{body}</TableBody>
         </Table>
       </TableContainer>
       {state && (
