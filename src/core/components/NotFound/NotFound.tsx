@@ -22,7 +22,7 @@ export default function NotFound({
       </Typography>
       <Typography variant="h4" component="h1">{title}</Typography>
       <Typography color="text.secondary" sx={{ maxWidth: 480 }}>{description}</Typography>
-      <Button component={RouterLink} to={ROUTES.HOME}>Back to home</Button>
+      <Button component={RouterLink} to={ROUTES.DASHBOARD}>Back to dashboard</Button>
     </Stack>
   );
 }

@@ -1,14 +1,26 @@
-export const APP_NAME = 'React Dashboard';
+export const APP_NAME = 'Partner Organization';
 
 export const ROUTES = {
   HOME: '/',
   LOGIN: '/login',
   REGISTER: '/register',
   DASHBOARD: '/dashboard',
-  ADMIN: '/dashboard/admin',
-  DOCS: '/dashboard/docs',
   UNAUTHORIZED: '/unauthorized',
+
+  PARTNERS: '/partners',
+  PARTNER_NEW: '/partners/new',
+  PARTNER_DETAILS: '/partners/:id',
+  PARTNER_EDIT: '/partners/:id/edit',
+  PROJECTS: '/projects',
+  PROJECT_NEW: '/projects/new',
+  PROJECT_DETAILS: '/projects/:id',
+  PROJECT_EDIT: '/projects/:id/edit',
+  ASSIGNMENTS: '/assignments',
+  AUDIT_LOGS: '/audit-logs',
 } as const;
+
+/** Padding of the page area (theme spacing units). Full-page reports cancel it so the table runs edge to edge. */
+export const PAGE_PADDING = { x: { xs: 1.5, md: 2 }, y: { xs: 1.5, md: 2 } } as const;
 
 /** Where users land after login when they weren't sent to login from a protected page. */
 export const DEFAULT_AUTHENTICATED_ROUTE = ROUTES.DASHBOARD;

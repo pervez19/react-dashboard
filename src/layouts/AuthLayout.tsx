@@ -15,7 +15,7 @@ export default function AuthLayout() {
         <Typography
           variant="h5"
           component={RouterLink}
-          to={ROUTES.HOME}
+          to={ROUTES.LOGIN}
           sx={{ display: 'block', textAlign: 'center', mb: 3, fontWeight: 800, color: 'primary.main', textDecoration: 'none' }}
         >
           {APP_NAME}

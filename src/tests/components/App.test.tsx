@@ -8,9 +8,11 @@ import { setupAuthInterceptor } from '../../core/interceptors/authInterceptor';
 import { setupErrorInterceptor } from '../../core/interceptors/errorInterceptor';
 import { notificationService } from '../../core/services/notificationService';
 import { API_URLS } from '../../core/constants/apiUrls';
-import { Role } from '../../core/enums/RoleEnum';
 import { makeStore } from '../../store';
-import { loginBody, makeUser, mockApi, type MockHandler } from '../../setupTests';
+import { loginBody, makeJwt, makeUser, mockApi, type MockHandler } from '../../setupTests';
+
+/** An access token that may open the dashboard (the landing page after sign-in). */
+const DASHBOARD_TOKEN = makeJwt(3600, { authorities: ['read-partner-dashboard'] });
 
 /** Integration: real store, providers, guards, interceptors and routes; only HTTP is faked. */
 function renderApp(path: string, handler: MockHandler) {
@@ -44,47 +46,45 @@ describe('App (integration)', () => {
   it('keeps the user signed in across a page reload (session restored from the stored refresh token)', async () => {
     sessionStorage.setItem('auth.refreshToken', 'rt-from-before-reload');
     const app = renderApp('/dashboard', (c) =>
-      c.url === API_URLS.AUTH.REFRESH ? { status: 200, data: loginBody('restored') } : { status: 404 },
+      c.url === API_URLS.AUTH.REFRESH ? { status: 200, data: loginBody(DASHBOARD_TOKEN) } : { status: 404 },
     );
     cleanup = app.cleanup;
 
     expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument(); // no protected flash
-    expect(await screen.findByText('Hello, Ada Lovelace')).toBeInTheDocument();
-    expect(app.store.getState().auth.accessToken).toBe('restored');
+    // Lazy layout: allow for a slow first load under a full parallel test run.
+    expect(await screen.findByRole('button', { name: 'Account menu' }, { timeout: 10000 })).toBeInTheDocument();
+    expect(app.router.state.location.pathname).toBe('/dashboard');
+    expect(app.store.getState().auth.accessToken).toBe(DASHBOARD_TOKEN);
     const refreshCalls = app.calls.filter((c) => c.url === API_URLS.AUTH.REFRESH);
     expect(refreshCalls).toHaveLength(1);
     expect(JSON.parse(refreshCalls[0]!.data as string)).toEqual({ refreshToken: 'rt-from-before-reload' });
-    expect(sessionStorage.getItem('auth.refreshToken')).toBe('rt-for-restored'); // rotated
-    expect(Object.values({ ...sessionStorage })).not.toContain('restored'); // access token is never stored
+    expect(sessionStorage.getItem('auth.refreshToken')).toBe(`rt-for-${DASHBOARD_TOKEN}`); // rotated
+    expect(Object.values({ ...sessionStorage })).not.toContain(DASHBOARD_TOKEN); // access token is never stored
   });
 
   it('without a stored session, redirects to login, then back to the requested page after signing in', async () => {
     const user = makeUser();
     const app = renderApp('/dashboard', (c) => {
       if (c.url === API_URLS.AUTH.REFRESH) return { status: 401 };
-      if (c.url === API_URLS.AUTH.LOGIN) return { status: 200, data: loginBody('at', user) };
+      if (c.url === API_URLS.AUTH.LOGIN) return { status: 200, data: loginBody(DASHBOARD_TOKEN, user) };
       return { status: 404 };
     });
     cleanup = app.cleanup;
 
     await signInViaForm(user.email);
 
-    expect(await screen.findByText('Hello, Ada Lovelace')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Account menu' })).toBeInTheDocument();
     expect(app.router.state.location.pathname).toBe('/dashboard');
     expect(app.calls.some((c) => c.url === API_URLS.AUTH.REFRESH)).toBe(false); // nothing to restore
-    expect(sessionStorage.getItem('auth.refreshToken')).toBe('rt-for-at');
+    expect(sessionStorage.getItem('auth.refreshToken')).toBe(`rt-for-${DASHBOARD_TOKEN}`);
   });
 
-  it('shows static dashboard data without calling any report API', async () => {
-    sessionStorage.setItem('auth.refreshToken', 'rt');
-    const app = renderApp('/dashboard', (c) =>
-      c.url === API_URLS.AUTH.REFRESH ? { status: 200, data: loginBody('at') } : { status: 404 },
-    );
+  it.each(['/', '/partners', '/no-such-page'])('sends a guest who opens %s to the login page', async (path) => {
+    const app = renderApp(path, () => ({ status: 401 }));
     cleanup = app.cleanup;
 
-    expect(await screen.findByText('Total users')).toBeInTheDocument();
-    expect(screen.getByText('1,284')).toBeInTheDocument();
-    expect(screen.getByText('Recent activity')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Sign in' })).toBeInTheDocument();
+    expect(app.router.state.location.pathname).toBe('/login');
     expect(onlyAuthCalls(app.calls)).toBe(true);
   });
 
@@ -105,12 +105,10 @@ describe('App (integration)', () => {
     expect(await screen.findByText('Invalid email or password.')).toBeInTheDocument();
   });
 
-  it('sends non-admins away from the admin page', async () => {
+  it('sends signed-in users without the dashboard permission to the access-denied page', async () => {
     sessionStorage.setItem('auth.refreshToken', 'rt');
-    const app = renderApp('/dashboard/admin', (c) =>
-      c.url === API_URLS.AUTH.REFRESH
-        ? { status: 200, data: loginBody('at', makeUser({ roles: [Role.USER] })) }
-        : { status: 404 },
+    const app = renderApp('/', (c) =>
+      c.url === API_URLS.AUTH.REFRESH ? { status: 200, data: loginBody('at') } : { status: 404 },
     );
     cleanup = app.cleanup;
     expect(await screen.findByText('Access denied')).toBeInTheDocument();

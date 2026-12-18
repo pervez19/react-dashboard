@@ -1,0 +1,135 @@
+import type { ChipProps } from '@mui/material';
+import type { Page } from '../../types/sharedTypes';
+import type { FilterValues, ReportColumn, ReportParams, ReportSort } from './reportTypes';
+
+/** Default chip colours for status-like values. A column can override them with `badgeColors`. */
+export const BADGE_COLORS: Record<string, ChipProps['color']> = {
+  ACTIVE: 'success',
+  INACTIVE: 'default',
+  SUSPENDED: 'error',
+  PLANNED: 'info',
+  ONGOING: 'primary',
+  COMPLETED: 'success',
+  ON_HOLD: 'warning',
+  CANCELLED: 'error',
+  REMOVED: 'default',
+  CREATE: 'success',
+  UPDATE: 'info',
+  DELETE: 'error',
+  ASSIGN: 'primary',
+  UNASSIGN: 'warning',
+};
+
+// Enum values that are abbreviations and must stay upper case.
+const ACRONYMS = new Set(['NGO']);
+
+/** "ON_HOLD" -> "On hold"; acronyms like "NGO" stay as they are. */
+export function humanize(value: string): string {
+  if (ACRONYMS.has(value)) return value;
+  const words = value.toLowerCase().replace(/_/g, ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** Builds select options from enum values: ['ON_HOLD'] -> [{ label: 'On hold', value: 'ON_HOLD' }]. */
+export function enumOptions(values: readonly string[]) {
+  return values.map((value) => ({ label: humanize(value), value }));
+}
+
+export function readValue(row: object, key: string): unknown {
+  return (row as Record<string, unknown>)[key];
+}
+
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
+// "2025-03-01" strings are calendar dates: format them in UTC so they never shift by a day.
+const plainDateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
+const dateTimeFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+const numberFormat = new Intl.NumberFormat();
+const moneyFormat = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** The plain text of a cell; used for display and for CSV export. Empty values become "". */
+export function formatValue<T>(column: ReportColumn<T>, row: T): string {
+  const value = readValue(row as object, column.key);
+  if (value === null || value === undefined || value === '') return '';
+
+  switch (column.type) {
+    case 'date':
+      return typeof value === 'string' ? plainDateFormat.format(new Date(value)) : dateFormat.format(new Date(Number(value)));
+    case 'datetime':
+      return dateTimeFormat.format(new Date(typeof value === 'string' ? value : Number(value)));
+    case 'number':
+      return numberFormat.format(Number(value));
+    case 'currency':
+      return moneyFormat.format(Number(value));
+    case 'badge':
+      return humanize(String(value));
+    default:
+      return String(value);
+  }
+}
+
+/** Turns the report state into request parameters. Empty values are left out. */
+export function buildParams(options: {
+  page: number;
+  size: number;
+  search: string;
+  sort: ReportSort | null;
+  filters: FilterValues;
+  extra?: Record<string, string | number | undefined>;
+  paginate: boolean;
+}): ReportParams {
+  const params: ReportParams = {};
+  if (options.paginate) {
+    params.page = options.page;
+    params.size = options.size;
+  }
+  if (options.search.trim()) params.search = options.search.trim();
+  if (options.sort) {
+    params.sortBy = options.sort.sortBy;
+    params.sortDirection = options.sort.sortDirection;
+  }
+  for (const [name, value] of Object.entries(options.filters)) {
+    const text = Array.isArray(value) ? value.join(',') : value;
+    if (text !== '') params[name] = text;
+  }
+  for (const [name, value] of Object.entries(options.extra ?? {})) {
+    if (value !== undefined && value !== '') params[name] = value;
+  }
+  return params;
+}
+
+/** Default response mapper: the fetch already returns a Page. Anything else is treated as empty. */
+export function defaultMapResponse<T>(body: unknown): Page<T> {
+  const page = body as Partial<Page<T>> | null;
+  const content = Array.isArray(page?.content) ? page.content : [];
+  return {
+    content,
+    page: page?.page ?? 0,
+    size: page?.size ?? content.length,
+    totalElements: page?.totalElements ?? content.length,
+    totalPages: page?.totalPages ?? 1,
+    first: page?.first ?? true,
+    last: page?.last ?? true,
+  };
+}
+
+/** CSV text; values that a spreadsheet would run as a formula are prefixed with ' (CSV injection). */
+export function toCsv<T>(columns: ReportColumn<T>[], rows: T[]): string {
+  const escape = (text: string) => {
+    const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+    return `"${safe.replace(/"/g, '""')}"`;
+  };
+  const header = columns.map((c) => escape(c.title)).join(',');
+  const lines = rows.map((row) => columns.map((c) => escape(formatValue(c, row))).join(','));
+  return [header, ...lines].join('\r\n');
+}
+
+export function downloadCsv(fileName: string, csv: string): void {
+  // The BOM makes Excel open UTF-8 files correctly.
+  const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${fileName}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+}

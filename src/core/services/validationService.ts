@@ -18,6 +18,12 @@ export const rules = {
       message = `Use at least ${PASSWORD_MIN_LENGTH} characters with upper- and lower-case letters and a number.`,
     ): Rule<T> =>
     (v) => (isBlank(v) || isStrongPassword(v) ? undefined : message),
+  maxLength:
+    <T>(max: number, message = `Use at most ${max} characters.`): Rule<T> =>
+    (v) => (v.trim().length <= max ? undefined : message),
+  pattern:
+    <T>(regex: RegExp, message: string): Rule<T> =>
+    (v) => (isBlank(v) || regex.test(v.trim()) ? undefined : message),
   matches:
     <T>(field: keyof T, message = 'Values do not match.'): Rule<T> =>
     (v, values) => (v === values[field] ? undefined : message),

@@ -1,6 +1,6 @@
-# React Dashboard
+# Partner Organization
 
-React 18 + TypeScript + Vite app with Material Design (MUI), Redux Toolkit, and JWT authentication:
+Partner Organization Management frontend: React 18 + TypeScript + Vite app with Material Design (MUI), Redux Toolkit, and JWT authentication:
 the access token is kept in memory and the refresh token in an HttpOnly cookie.
 
 ## Scripts
@@ -83,16 +83,12 @@ HttpOnly cookie set by the backend would remove it (see the `shortcut:` note in 
 |   |   |   |-- validationService.ts
 |   |   |   `-- notificationService.ts
 |   |   |-- components
-|   |   |   |-- Navbar
-|   |   |   |   `-- Navbar.tsx
-|   |   |   |-- Footer
-|   |   |   |   `-- Footer.tsx
 |   |   |   |-- NotFound
 |   |   |   |   `-- NotFound.tsx
 |   |   |   |-- Skeleton
 |   |   |   |   `-- Skeleton.tsx
 |   |   |   |-- SideMenu
-|   |   |   |   `-- SideMenu.tsx
+|   |   |   |   `-- SideMenu.tsx        # the only navigation: icon rail, expands on hover; theme + profile
 |   |   |   |-- Notification
 |   |   |   |   `-- Notification.tsx
 |   |   |   `-- TooltipPopup
@@ -134,36 +130,18 @@ HttpOnly cookie set by the backend would remove it (see the `shortcut:` note in 
 |   |       |-- notificationTypes.ts
 |   |       `-- buttonTypes.ts
 |   |-- features
-|   |   |-- home
-|   |   |   |-- components
-|   |   |   |   `-- HomePage.tsx
-|   |   |   |-- services
-|   |   |   |   `-- homeService.ts
-|   |   |   `-- types
-|   |   |       `-- homeTypes.ts
 |   |   |-- auth
 |   |   |   |-- components
 |   |   |   |   |-- Login.tsx
 |   |   |   |   `-- Register.tsx
 |   |   |   `-- types
 |   |   |       `-- authTypes.ts
-|   |   |-- dashboard
-|   |   |   |-- components
-|   |   |   |   |-- DashboardPage.tsx
-|   |   |   |   `-- AdminPanel.tsx      # ADMIN / SUPER_ADMIN only (RoleGuard)
-|   |   |   |-- services
-|   |   |   |   `-- dashboardService.ts
-|   |   |   `-- types
-|   |   |       `-- dashboardTypes.ts
-|   |   `-- docs                        # in-app "Project docs" page
-|   |       |-- components
-|   |       |   `-- ProjectDocsPage.tsx
-|   |       |-- services
-|   |       |   `-- docsService.ts
-|   |       `-- types
-|   |           `-- docsTypes.ts
+|   |   |-- partner-dashboard           # /dashboard, the page after sign-in
+|   |   |-- partners
+|   |   |-- projects
+|   |   |-- partner-projects            # assignments
+|   |   `-- audit-logs                  # each: components / services / types
 |   |-- layouts
-|   |   |-- MainLayout.tsx
 |   |   |-- AuthLayout.tsx
 |   |   `-- DashboardLayout.tsx
 |   |-- store
@@ -173,10 +151,7 @@ HttpOnly cookie set by the backend would remove it (see the `shortcut:` note in 
 |   |   |-- components
 |   |   |   |-- App.test.tsx            # integration: login, reload, guards, sign out
 |   |   |   |-- Button.test.tsx
-|   |   |   |-- HomePage.test.tsx
-|   |   |   |-- Navbar.test.tsx
 |   |   |   |-- Notification.test.tsx
-|   |   |   |-- ProjectDocsPage.test.tsx
 |   |   |   |-- SideMenu.test.tsx
 |   |   |   `-- TooltipPopup.test.tsx
 |   |   |-- guards
@@ -228,23 +203,23 @@ Differences from the originally requested structure:
 - `VerifyEmail.tsx` and `authVerificationService.ts` are not included, because email verification is not required.
 - `themeTypes.ts` and `apiTypes.ts` are not under `features/auth/types`. Those types are app-wide, so they live in `shared/types/sharedTypes.ts`.
 - `index.html` is in the project root, not `public/`, because Vite requires it there.
-- Added: `core/constants/env.ts`, the `dashboard/AdminPanel.tsx` admin page, the `features/docs` page, and extra test folders (`guards`, `interceptors`, `store`, `mocks`).
+- Added: `core/constants/env.ts` and extra test folders (`guards`, `interceptors`, `store`, `mocks`).
 
 ### Layers
 
 ```
 src/core        infrastructure: guards, interceptors, services, models, enums, constants, utils, providers, app-chrome components
-src/shared      reusable UI (Button, Modal, Spinner, EmptyState, FormField), hooks, types
-src/features    home / auth / dashboard / docs: components, services, types
-src/layouts     MainLayout, AuthLayout, DashboardLayout
+src/shared      reusable UI (Button, Modal, Spinner, EmptyState, FormField, PageHeader, Report), hooks, types
+src/features    auth and the Partner Organization modules: components, services, types
+src/layouts     AuthLayout (login, register), DashboardLayout (side menu + page)
 src/store       Redux store + auth slice
 src/tests       unit + integration tests (HTTP faked at the Axios adapter; real interceptors)
 assets/styles   global CSS (MUI's theme handles component styling)
 ```
 
-**Per-file documentation:** sign in and open **Project docs** in the side menu (`/dashboard/docs`). It shows what
-every folder and file does and why. The content lives in `src/features/docs/services/docsService.ts`, and
-`ProjectDocsPage.test.tsx` fails if a file in `src`, `public` or `assets` is added or removed without updating it.
+**Pages:** guests can open only `/login` and `/register`; every other URL redirects to login. After sign-in the
+user lands on `/dashboard`. Report pages (Partners, Projects, Assignments, Audit Logs) all have one `PageHeader`
+(title + short description) followed by a `Report` (search, filters, actions, table).
 
 Notifications live in `notificationService`, a small framework-free queue. Interceptors can notify without React,
 and React reads the queue with `useSyncExternalStore`.

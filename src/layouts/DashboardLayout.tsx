@@ -1,42 +1,38 @@
-import { Suspense, useState } from 'react';
+import { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Box } from '@mui/material';
 import DashboardIcon from '@mui/icons-material/SpaceDashboardOutlined';
-import AdminIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
-import DocsIcon from '@mui/icons-material/MenuBookOutlined';
-import { Navbar } from '../core/components/Navbar/Navbar';
-import { SideMenu } from '../core/components/SideMenu/SideMenu';
-import { Footer } from '../core/components/Footer/Footer';
+import PartnersIcon from '@mui/icons-material/GroupsOutlined';
+import ProjectsIcon from '@mui/icons-material/WorkOutlineOutlined';
+import AssignmentsIcon from '@mui/icons-material/AssignmentTurnedInOutlined';
+import AuditIcon from '@mui/icons-material/HistoryOutlined';
+import { SideMenu, SIDE_MENU_WIDTH } from '../core/components/SideMenu/SideMenu';
 import { Spinner } from '../shared/components/Spinner/Spinner';
-import { Role } from '../core/enums/RoleEnum';
-import { ROUTES } from '../core/constants/appConstants';
+import { PAGE_PADDING, ROUTES } from '../core/constants/appConstants';
+import { PERMISSIONS } from '../core/constants/permissions';
 import type { NavItem } from '../shared/types/sharedTypes';
 
 const NAV_ITEMS: readonly NavItem[] = [
-  { label: 'Overview', to: ROUTES.DASHBOARD, icon: <DashboardIcon /> },
-  { label: 'Project docs', to: ROUTES.DOCS, icon: <DocsIcon /> },
-  { label: 'Administration', to: ROUTES.ADMIN, icon: <AdminIcon />, roles: [Role.ADMIN, Role.SUPER_ADMIN] },
+  { label: 'Dashboard', to: ROUTES.DASHBOARD, icon: <DashboardIcon />, permissions: [PERMISSIONS.READ_PARTNER_DASHBOARD] },
+  { label: 'Partners', to: ROUTES.PARTNERS, icon: <PartnersIcon />, permissions: [PERMISSIONS.READ_PARTNERS] },
+  { label: 'Projects', to: ROUTES.PROJECTS, icon: <ProjectsIcon />, permissions: [PERMISSIONS.READ_PROJECTS] },
+  { label: 'Assignments', to: ROUTES.ASSIGNMENTS, icon: <AssignmentsIcon />, permissions: [PERMISSIONS.READ_PARTNER_PROJECTS] },
+  { label: 'Audit Logs', to: ROUTES.AUDIT_LOGS, icon: <AuditIcon />, permissions: [PERMISSIONS.READ_AUDIT_LOGS] },
 ];
 
-/** Authenticated area: top bar + role-aware side menu. Rendered only behind AuthGuard. */
+/** Signed-in area: the left side menu and the page. Rendered only behind AuthGuard. */
 export default function DashboardLayout() {
-  const [mobileOpen, setMobileOpen] = useState(false);
-
   return (
-    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <Box sx={{ position: 'relative', zIndex: (t) => t.zIndex.drawer + 1 }}>
-        <Navbar onMenuClick={() => setMobileOpen(true)} />
-      </Box>
-      <Box sx={{ display: 'flex', flex: 1 }}>
-        <SideMenu items={NAV_ITEMS} mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
-        <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-          <Box component="main" id="main" sx={{ flex: 1, p: { xs: 2, md: 4 } }}>
-            <Suspense fallback={<Spinner fullArea />}>
-              <Outlet />
-            </Suspense>
-          </Box>
-          <Footer />
-        </Box>
+    <Box sx={{ minHeight: '100vh', display: 'flex' }}>
+      <SideMenu items={NAV_ITEMS} />
+      <Box
+        component="main"
+        id="main"
+        sx={{ flex: 1, minWidth: 0, ml: `${SIDE_MENU_WIDTH}px`, px: PAGE_PADDING.x, py: PAGE_PADDING.y, display: 'flex', flexDirection: 'column' }}
+      >
+        <Suspense fallback={<Spinner fullArea />}>
+          <Outlet />
+        </Suspense>
       </Box>
     </Box>
   );

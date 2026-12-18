@@ -1,0 +1,127 @@
+import type { ReactNode } from 'react';
+import type { ChipProps } from '@mui/material';
+import type { Page } from '../../types/sharedTypes';
+
+/** Every row needs an `id` (used for selection and React keys). */
+export interface ReportRow {
+  id: number | string;
+}
+
+export type ColumnType = 'text' | 'badge' | 'date' | 'datetime' | 'number' | 'currency';
+
+export interface ReportColumn<T> {
+  /** Field of the row to show, and the `sortBy` value sent to the server. */
+  key: string;
+  title: string;
+  type?: ColumnType;
+  sortable?: boolean;
+  /** Hidden at first; the user can show it from the column menu. */
+  hidden?: boolean;
+  /** Chip colours for `badge` columns, e.g. { ACTIVE: 'success' }. Falls back to BADGE_COLORS. */
+  badgeColors?: Record<string, ChipProps['color']>;
+  /** Custom cell content. CSV export still uses the plain value. */
+  render?: (row: T) => ReactNode;
+}
+
+export type FilterType = 'text' | 'select' | 'multiSelect' | 'date' | 'dateRange' | 'numberRange' | 'boolean';
+
+export interface FilterOption {
+  label: string;
+  value: string;
+}
+
+/**
+ * Request parameters a filter sends:
+ *   text, select, date, boolean -> `key`
+ *   multiSelect                 -> `key` as a comma-separated list
+ *   dateRange                   -> `keyFrom`, `keyTo`
+ *   numberRange                 -> `keyMin`, `keyMax`
+ */
+export interface ReportFilter {
+  key: string;
+  label: string;
+  type: FilterType;
+  options?: FilterOption[];
+}
+
+/** Filter values by request parameter name. */
+export type FilterValues = Record<string, string | string[]>;
+
+/** Everything sent to the server: page, size, search, sortBy, sortDirection, filters and extra params. */
+export type ReportParams = Record<string, string | number>;
+
+export type SortDirection = 'ASC' | 'DESC';
+
+export interface ReportSort {
+  sortBy: string;
+  sortDirection: SortDirection;
+}
+
+/** A button above the table, e.g. "Create partner". */
+export interface HeaderAction {
+  key: string;
+  label: string;
+  icon?: ReactNode;
+  /** Hidden when the user lacks this permission. */
+  permission?: string;
+  variant?: 'contained' | 'outlined' | 'text';
+  onClick: () => void;
+}
+
+/** A button on each row, e.g. View / Edit / Delete. */
+export interface RowAction<T> {
+  key: string;
+  label: string;
+  icon?: ReactNode;
+  permission?: string;
+  color?: 'primary' | 'error' | 'inherit';
+  /** Ask before running. `true` uses a default question. */
+  confirm?: boolean | string;
+  /** Hide the action for some rows only. */
+  hidden?: (row: T) => boolean;
+  /** When it returns a promise, the table reloads after it resolves. */
+  onClick: (row: T) => void | Promise<unknown>;
+}
+
+/** A button shown while rows are selected; gets the selected rows. */
+export interface BulkAction<T> {
+  key: string;
+  label: string;
+  permission?: string;
+  confirm?: boolean | string;
+  onClick: (rows: T[]) => void | Promise<unknown>;
+}
+
+export interface ReportConfig<T extends ReportRow> {
+  title?: string;
+  description?: string;
+  /** The report is the whole page: the title is the page's h1, filters start open and the table fills the page height. */
+  fullPage?: boolean;
+
+  /** Loads one page. Receives every parameter; returns the page (or any body `mapResponse` understands). */
+  fetch: (params: ReportParams, signal: AbortSignal) => Promise<unknown>;
+  /** Turns the fetch result into a Page. Default: the result already is a Page (API.md shape). */
+  mapResponse?: (body: unknown) => Page<T>;
+  /** Fixed parameters sent with every request, e.g. { status: 'ACTIVE' }. */
+  params?: Record<string, string | number | undefined>;
+
+  columns: ReportColumn<T>[];
+  filters?: ReportFilter[];
+  search?: { enabled?: boolean; placeholder?: string };
+  pagination?: { enabled?: boolean; defaultPageSize?: number; pageSizeOptions?: number[] };
+  defaultSort?: ReportSort;
+
+  headerActions?: HeaderAction[];
+  rowActions?: RowAction<T>[];
+  bulkActions?: BulkAction<T>[];
+
+  /** Show checkboxes. Default: on when there are bulk actions. */
+  selectable?: boolean;
+  /** Show the toolbar (search, refresh, columns, export, header actions). Default true. */
+  showToolbar?: boolean;
+  /** CSV export of the current page. Default true; the value is the file name without ".csv". */
+  exportFileName?: string | false;
+  emptyMessage?: string;
+  /** Change this number to make the table reload (e.g. after a dialog saved something). */
+  reloadKey?: number;
+}

@@ -1,5 +1,6 @@
-import { createAsyncThunk, createSlice, type Dispatch, type PayloadAction } from '@reduxjs/toolkit';
+import { createAsyncThunk, createSelector, createSlice, type Dispatch, type PayloadAction } from '@reduxjs/toolkit';
 import { authService } from '../core/services/authService';
+import { getAuthorities } from '../core/utils/permissionUtils';
 import { notificationService } from '../core/services/notificationService';
 import { normalizeApiError } from '../core/interceptors/errorInterceptor';
 import type { Role } from '../core/enums/RoleEnum';
@@ -111,3 +112,5 @@ export const selectRoles = (s: WithAuth) => s.auth.roles;
 export const selectAccessToken = (s: WithAuth) => s.auth.accessToken;
 export const selectIsAuthenticated = (s: WithAuth) => s.auth.isAuthenticated;
 export const selectAuthInitialized = (s: WithAuth) => s.auth.authenticationInitialized;
+/** Authorities from the access token; recomputed only when the token changes. */
+export const selectAuthorities = createSelector([selectAccessToken], getAuthorities);

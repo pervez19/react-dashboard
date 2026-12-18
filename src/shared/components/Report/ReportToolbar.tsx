@@ -1,0 +1,162 @@
+import { useEffect, useState } from 'react';
+import {
+  Badge, Box, Checkbox, IconButton, InputAdornment, ListItemText, Menu, MenuItem, Stack, TextField, Tooltip, Typography,
+} from '@mui/material';
+import SearchIcon from '@mui/icons-material/Search';
+import RefreshIcon from '@mui/icons-material/Refresh';
+import FilterListIcon from '@mui/icons-material/FilterList';
+import ViewColumnIcon from '@mui/icons-material/ViewColumnOutlined';
+import DownloadIcon from '@mui/icons-material/FileDownloadOutlined';
+import { Button } from '../Button/Button';
+import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
+import type { BulkAction, HeaderAction, ReportColumn } from './reportTypes';
+
+const SEARCH_DELAY_MS = 400;
+
+/** Square, outlined icon buttons next to the search box. */
+const toolSx = {
+  width: 32, height: 32, borderRadius: 1.5, border: 1, borderColor: 'divider', bgcolor: 'background.paper', color: 'text.secondary',
+  '&:hover': { bgcolor: 'background.paper', color: 'primary.main', borderColor: 'primary.main' },
+} as const;
+
+interface ReportToolbarProps<T> {
+  title?: string;
+  description?: string;
+  /** The title is the page's h1 (full-page report) rather than a section heading. */
+  isPageTitle: boolean;
+
+  showSearch: boolean;
+  searchPlaceholder?: string;
+  search: string;
+  onSearch: (value: string) => void;
+
+  hasFilters: boolean;
+  activeFilterCount: number;
+  filtersOpen: boolean;
+  onToggleFilters: () => void;
+
+  columns: ReportColumn<T>[];
+  hiddenKeys: string[];
+  onToggleColumn: (key: string) => void;
+
+  onRefresh: () => void;
+  onExport?: () => void;
+  headerActions: HeaderAction[];
+
+  selectedCount: number;
+  bulkActions: BulkAction<T>[];
+  onBulkAction: (action: BulkAction<T>) => void;
+}
+
+export function ReportToolbar<T>(props: ReportToolbarProps<T>) {
+  const { columns, hiddenKeys, onToggleColumn, search, onSearch } = props;
+  const [searchInput, setSearchInput] = useState(search);
+  const [columnMenu, setColumnMenu] = useState<HTMLElement | null>(null);
+
+  // Debounce: search only after the user stops typing.
+  useEffect(() => {
+    if (searchInput === search) return;
+    const timer = setTimeout(() => onSearch(searchInput), SEARCH_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [searchInput, search, onSearch]);
+
+  const visibleCount = columns.length - hiddenKeys.length;
+
+  return (
+    <Box>
+      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} justifyContent="space-between" alignItems={{ md: 'center' }}>
+        <Box>
+          {props.title &&
+            (props.isPageTitle ? (
+              <Typography variant="h5" component="h1" fontWeight={700} sx={{ fontSize: 18 }}>{props.title}</Typography>
+            ) : (
+              <Typography variant="h6" component="h2" sx={{ fontSize: 15 }}>{props.title}</Typography>
+            ))}
+          {props.description && (
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+              {props.description}
+            </Typography>
+          )}
+        </Box>
+
+        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+          {props.showSearch && (
+            <TextField
+              size="small"
+              margin="none"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder={props.searchPlaceholder ?? 'Search...'}
+              slotProps={{
+                htmlInput: { 'aria-label': 'Search' },
+                input: { startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment> },
+              }}
+              fullWidth={false}
+              sx={{ width: { xs: '100%', sm: 220 }, '& .MuiOutlinedInput-root': { bgcolor: 'background.paper', height: 32, fontSize: 13 } }}
+            />
+          )}
+
+          {props.hasFilters && (
+            <Tooltip title="Filters">
+              <IconButton aria-label="Filters" aria-expanded={props.filtersOpen} onClick={props.onToggleFilters} sx={toolSx}>
+                <Badge color="primary" badgeContent={props.activeFilterCount}>
+                  <FilterListIcon fontSize="small" />
+                </Badge>
+              </IconButton>
+            </Tooltip>
+          )}
+          <Tooltip title="Refresh">
+            <IconButton aria-label="Refresh" onClick={props.onRefresh} sx={toolSx}><RefreshIcon fontSize="small" /></IconButton>
+          </Tooltip>
+          <Tooltip title="Columns">
+            <IconButton aria-label="Columns" onClick={(e) => setColumnMenu(e.currentTarget)} sx={toolSx}><ViewColumnIcon fontSize="small" /></IconButton>
+          </Tooltip>
+          {props.onExport && (
+            <Tooltip title="Export CSV">
+              <IconButton aria-label="Export CSV" onClick={props.onExport} sx={toolSx}><DownloadIcon fontSize="small" /></IconButton>
+            </Tooltip>
+          )}
+
+          {props.headerActions.map((action) => (
+            <Button
+              key={action.key}
+              kind={action.variant === 'outlined' ? ButtonType.SECONDARY : action.variant === 'text' ? ButtonType.TEXT : ButtonType.PRIMARY}
+              startIcon={action.icon}
+              onClick={action.onClick}
+              sx={{ height: 32 }}
+            >
+              {action.label}
+            </Button>
+          ))}
+        </Stack>
+      </Stack>
+
+      {props.selectedCount > 0 && props.bulkActions.length > 0 && (
+        <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 2, p: 1, borderRadius: 1, bgcolor: 'action.selected' }}>
+          <Typography variant="body2" sx={{ mx: 1 }}>{props.selectedCount} selected</Typography>
+          {props.bulkActions.map((action) => (
+            <Button key={action.key} kind={ButtonType.SECONDARY} size="small" onClick={() => props.onBulkAction(action)}>
+              {action.label}
+            </Button>
+          ))}
+        </Stack>
+      )}
+
+      <Menu anchorEl={columnMenu} open={!!columnMenu} onClose={() => setColumnMenu(null)}>
+        {columns.map((column) => {
+          const visible = !hiddenKeys.includes(column.key);
+          return (
+            <MenuItem
+              key={column.key}
+              onClick={() => onToggleColumn(column.key)}
+              disabled={visible && visibleCount === 1} // keep at least one column
+            >
+              <Checkbox checked={visible} size="small" sx={{ p: 0, mr: 1 }} slotProps={{ input: { 'aria-label': column.title } }} />
+              <ListItemText primary={column.title} />
+            </MenuItem>
+          );
+        })}
+      </Menu>
+    </Box>
+  );
+}
