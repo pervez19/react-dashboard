@@ -8,6 +8,8 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import ViewColumnIcon from '@mui/icons-material/ViewColumnOutlined';
 import DownloadIcon from '@mui/icons-material/FileDownloadOutlined';
+import ListViewIcon from '@mui/icons-material/FormatListBulleted';
+import GridViewIcon from '@mui/icons-material/GridViewOutlined';
 import { Button } from '../Button/Button';
 import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
 import type { HeaderAction, ReportColumn } from './reportTypes';
@@ -17,6 +19,8 @@ const toolSx = {
   width: 32, height: 32, borderRadius: 1.5, border: 1, borderColor: 'divider', bgcolor: 'background.paper', color: 'text.secondary',
   '&:hover': { bgcolor: 'background.paper', color: 'primary.main', borderColor: 'primary.main' },
 } as const;
+/** The chosen view button: primary border and icon. */
+const toolActiveSx = { ...toolSx, color: 'primary.main', borderColor: 'primary.main' } as const;
 
 interface ReportToolbarProps<T> {
   title?: string;
@@ -42,6 +46,8 @@ interface ReportToolbarProps<T> {
   onExport?: () => void;
   headerActions: HeaderAction[];
 
+  view: 'list' | 'grid';
+  onViewChange: (view: 'list' | 'grid') => void;
 }
 
 export function ReportToolbar<T>(props: ReportToolbarProps<T>) {
@@ -114,6 +120,18 @@ export function ReportToolbar<T>(props: ReportToolbarProps<T>) {
               </IconButton>
             </Tooltip>
           )}
+          <Tooltip title="List view">
+            <IconButton aria-label="List view" aria-pressed={props.view === 'list'} onClick={() => props.onViewChange('list')}
+              sx={props.view === 'list' ? toolActiveSx : toolSx}>
+              <ListViewIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Grid view">
+            <IconButton aria-label="Grid view" aria-pressed={props.view === 'grid'} onClick={() => props.onViewChange('grid')}
+              sx={props.view === 'grid' ? toolActiveSx : toolSx}>
+              <GridViewIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
           <Tooltip title="Refresh">
             <IconButton aria-label="Refresh" onClick={props.onRefresh} sx={toolSx}><RefreshIcon fontSize="small" /></IconButton>
           </Tooltip>

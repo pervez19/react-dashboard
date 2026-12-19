@@ -6,6 +6,7 @@ import { ConfirmDialog } from '../ConfirmDialog/ConfirmDialog';
 import { ReportToolbar } from './ReportToolbar';
 import { ReportFilters } from './ReportFilters';
 import { ReportTable } from './ReportTable';
+import { ReportGrid } from './ReportGrid';
 import { useReport } from './useReport';
 import { downloadCsv, toCsv } from './reportUtils';
 import type { ReportConfig, ReportRow } from './reportTypes';
@@ -32,6 +33,7 @@ export function Report<T extends ReportRow>({ config }: { config: ReportConfig<T
   const [selectedIds, setSelectedIds] = useState<(number | string)[]>([]);
   const [confirm, setConfirm] = useState<PendingConfirm | null>(null);
   const [running, setRunning] = useState(false);
+  const [view, setView] = useState<'list' | 'grid'>('list');
 
   // A new page of data means a new set of rows: drop the old selection.
   useEffect(() => setSelectedIds([]), [report.rows]);
@@ -110,6 +112,11 @@ export function Report<T extends ReportRow>({ config }: { config: ReportConfig<T
           onRefresh={report.reload}
           onExport={config.exportFileName === false ? undefined : exportCsv}
           headerActions={headerActions}
+          view={view}
+          onViewChange={(next) => {
+            setView(next);
+            setSelectedIds([]); // the grid has no selection
+          }}
         />
       )}
 
@@ -125,29 +132,45 @@ export function Report<T extends ReportRow>({ config }: { config: ReportConfig<T
           {report.loading && report.rows.length > 0 && <LinearProgress aria-label="Loading" />}
         </Box>
 
-        <ReportTable
-          columns={visibleColumns}
-          rows={report.rows}
-          loading={report.loading}
-          error={report.error}
-          onRetry={report.reload}
-          emptyMessage={config.emptyMessage}
-          sort={report.sort}
-          onSort={report.setSort}
-          selectable={selectable}
-          selectedIds={selectedIds}
-          onSelectionChange={setSelectedIds}
-          rowActions={rowActions}
-          onRowAction={(action, row) => ask(action.confirm, () => action.onClick(row))}
-          bulkActions={bulkActions}
-          onBulkAction={(action) => {
-            const rows = report.rows.filter((row) => selectedIds.includes(row.id));
-            ask(action.confirm, () => action.onClick(rows));
-          }}
-          fill={!!config.fullPage}
-          skeletonRowCount={report.paginate ? report.size : 10}
-          gutter={gutter}
-        />
+        {view === 'grid' ? (
+          <ReportGrid
+            columns={visibleColumns}
+            rows={report.rows}
+            loading={report.loading}
+            error={report.error}
+            onRetry={report.reload}
+            emptyMessage={config.emptyMessage}
+            rowActions={rowActions}
+            onRowAction={(action, row) => ask(action.confirm, () => action.onClick(row))}
+            fill={!!config.fullPage}
+            skeletonCount={report.paginate ? report.size : 10}
+            gutter={gutter}
+          />
+        ) : (
+          <ReportTable
+            columns={visibleColumns}
+            rows={report.rows}
+            loading={report.loading}
+            error={report.error}
+            onRetry={report.reload}
+            emptyMessage={config.emptyMessage}
+            sort={report.sort}
+            onSort={report.setSort}
+            selectable={selectable}
+            selectedIds={selectedIds}
+            onSelectionChange={setSelectedIds}
+            rowActions={rowActions}
+            onRowAction={(action, row) => ask(action.confirm, () => action.onClick(row))}
+            bulkActions={bulkActions}
+            onBulkAction={(action) => {
+              const rows = report.rows.filter((row) => selectedIds.includes(row.id));
+              ask(action.confirm, () => action.onClick(rows));
+            }}
+            fill={!!config.fullPage}
+            skeletonRowCount={report.paginate ? report.size : 10}
+            gutter={gutter}
+          />
+        )}
 
         {report.paginate && (
           <Stack

@@ -50,7 +50,7 @@ interface ReportTableProps<T extends ReportRow> {
   gutter?: number | { xs: number; md: number };
 }
 
-function renderCell<T extends ReportRow>(column: ReportColumn<T>, row: T): ReactNode {
+export function renderCell<T extends ReportRow>(column: ReportColumn<T>, row: T): ReactNode {
   if (column.render) return column.render(row);
   const text = formatValue(column, row);
   if (column.type === 'badge' && text) {
