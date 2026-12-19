@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  Badge, Box, Checkbox, IconButton, InputAdornment, ListItemText, Menu, MenuItem, Stack, TextField, Tooltip, Typography,
+  Badge, Box, Checkbox, IconButton, InputAdornment, ListItemText, Menu, MenuItem, Stack, TextField, Typography,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import ClearIcon from '@mui/icons-material/Close';
@@ -12,11 +12,13 @@ import ListViewIcon from '@mui/icons-material/FormatListBulleted';
 import GridViewIcon from '@mui/icons-material/GridViewOutlined';
 import { Button } from '../Button/Button';
 import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
+import { TooltipPopup } from '../../../core/components/TooltipPopup/TooltipPopup';
+import { CONTROL_RADIUS } from './reportUtils';
 import type { HeaderAction, ReportColumn } from './reportTypes';
 
 /** Square, outlined icon buttons next to the search box. */
 const toolSx = {
-  width: 32, height: 32, borderRadius: 1.5, border: 1, borderColor: 'divider', bgcolor: 'background.paper', color: 'text.secondary',
+  width: 32, height: 32, borderRadius: CONTROL_RADIUS, border: 1, borderColor: 'divider', bgcolor: 'background.paper', color: 'text.secondary',
   '&:hover': { bgcolor: 'background.paper', color: 'primary.main', borderColor: 'primary.main' },
 } as const;
 /** The chosen view button: primary border and icon. */
@@ -109,45 +111,45 @@ export function ReportToolbar<T>(props: ReportToolbarProps<T>) {
                 },
               }}
               fullWidth={false}
-              sx={{ width: { xs: '100%', sm: 220 }, '& .MuiOutlinedInput-root': { bgcolor: 'background.paper' } }}
+              sx={{ width: { xs: '100%', sm: 220 }, '& .MuiOutlinedInput-root': { bgcolor: 'background.paper', borderRadius: CONTROL_RADIUS } }}
             />
           )}
 
           {props.hasFilters && (
-            <Tooltip title="Filters">
+            <TooltipPopup content="Filters">
               <IconButton aria-label="Filters" aria-expanded={props.filtersOpen} onClick={props.onToggleFilters} sx={toolSx}>
                 <Badge color="primary" badgeContent={props.activeFilterCount}>
                   <FilterListIcon fontSize="small" />
                 </Badge>
               </IconButton>
-            </Tooltip>
+            </TooltipPopup>
           )}
           {props.showViewToggle && (
             <>
-              <Tooltip title="List view">
+              <TooltipPopup content="List view">
                 <IconButton aria-label="List view" aria-pressed={props.view === 'list'} onClick={() => props.onViewChange('list')}
                   sx={props.view === 'list' ? toolActiveSx : toolSx}>
                   <ListViewIcon fontSize="small" />
                 </IconButton>
-              </Tooltip>
-              <Tooltip title="Grid view">
+              </TooltipPopup>
+              <TooltipPopup content="Grid view">
                 <IconButton aria-label="Grid view" aria-pressed={props.view === 'grid'} onClick={() => props.onViewChange('grid')}
                   sx={props.view === 'grid' ? toolActiveSx : toolSx}>
                   <GridViewIcon fontSize="small" />
                 </IconButton>
-              </Tooltip>
+              </TooltipPopup>
             </>
           )}
-          <Tooltip title="Refresh">
+          <TooltipPopup content="Refresh">
             <IconButton aria-label="Refresh" onClick={props.onRefresh} sx={toolSx}><RefreshIcon fontSize="small" /></IconButton>
-          </Tooltip>
-          <Tooltip title="Columns">
+          </TooltipPopup>
+          <TooltipPopup content="Columns">
             <IconButton aria-label="Columns" onClick={(e) => setColumnMenu(e.currentTarget)} sx={toolSx}><ViewColumnIcon fontSize="small" /></IconButton>
-          </Tooltip>
+          </TooltipPopup>
           {props.onExport && (
-            <Tooltip title="Export CSV">
+            <TooltipPopup content="Export CSV">
               <IconButton aria-label="Export CSV" onClick={props.onExport} sx={toolSx}><DownloadIcon fontSize="small" /></IconButton>
-            </Tooltip>
+            </TooltipPopup>
           )}
 
           {props.headerActions.map((action) => (
@@ -155,6 +157,7 @@ export function ReportToolbar<T>(props: ReportToolbarProps<T>) {
               key={action.key}
               kind={action.variant === 'outlined' ? ButtonType.SECONDARY : action.variant === 'text' ? ButtonType.TEXT : ButtonType.PRIMARY}
               startIcon={action.icon}
+              sx={{ borderRadius: CONTROL_RADIUS }}
               onClick={action.onClick}
             >
               {action.label}

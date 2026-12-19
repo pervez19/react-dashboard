@@ -31,7 +31,7 @@ export function TooltipPopup({ content, children, placement = 'top', arrow = tru
             fontWeight: 500,
             px: 1.25,
             py: 0.75,
-            borderRadius: 0.5,
+            borderRadius: '6px',
             boxShadow: '0 4px 14px rgba(16, 26, 54, 0.25)',
           },
         },

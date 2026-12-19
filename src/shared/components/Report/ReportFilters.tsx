@@ -9,6 +9,7 @@ import NumberIcon from '@mui/icons-material/NumbersOutlined';
 import { Button } from '../Button/Button';
 import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
 import { DateRangeFilter } from './DateRangeFilter';
+import { CONTROL_RADIUS } from './reportUtils';
 import type { FilterType, FilterValues, ReportFilter } from './reportTypes';
 
 interface ReportFiltersProps {
@@ -30,7 +31,7 @@ const DEFAULT_ICONS: Record<FilterType, ReactNode> = {
   numberRange: <NumberIcon />,
 };
 
-const FIELD_SX = { width: { xs: '100%', sm: 'auto' }, minWidth: 150 };
+const FIELD_SX = { width: { xs: '100%', sm: 'auto' }, minWidth: 150, '& .MuiOutlinedInput-root': { borderRadius: CONTROL_RADIUS } };
 const PLACEHOLDER_SX = { color: 'text.secondary' };
 
 const isDate = (filter: ReportFilter) => filter.type === 'date' || filter.type === 'dateRange';
@@ -170,7 +171,7 @@ export function ReportFilters({ filters, applied, onApply, gutter }: ReportFilte
         {/* Date filters first; the rest keep their config order (sort is stable). */}
         {[...filters].sort((a, b) => Number(isDate(b)) - Number(isDate(a))).map(renderFilter)}
         {Object.values(applied).some(isSet) && (
-          <Button kind={ButtonType.TEXT} startIcon={<ClearFiltersIcon />} onClick={clear}>Clear filters</Button>
+          <Button kind={ButtonType.TEXT} startIcon={<ClearFiltersIcon />} onClick={clear} sx={{ borderRadius: CONTROL_RADIUS }}>Clear filters</Button>
         )}
       </Stack>
     </Box>
