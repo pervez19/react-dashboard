@@ -13,15 +13,15 @@ import {
   TableHead,
   TableRow,
   TableSortLabel,
-  Tooltip,
 } from '@mui/material';
 import NoRecordsIcon from '@mui/icons-material/ContentPasteSearchOutlined';
 import { Button } from '../Button/Button';
 import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
 import { EmptyState } from '../EmptyState/EmptyState';
 import { Skeleton } from '../../../core/components/Skeleton/Skeleton';
+import { TooltipPopup } from '../../../core/components/TooltipPopup/TooltipPopup';
 import { BADGE_COLORS, formatValue, readValue } from './reportUtils';
-import type { ReportColumn, ReportRow, ReportSort, RowAction } from './reportTypes';
+import type { BulkAction, ReportColumn, ReportRow, ReportSort, RowAction } from './reportTypes';
 
 interface ReportTableProps<T extends ReportRow> {
   columns: ReportColumn<T>[];
@@ -40,6 +40,8 @@ interface ReportTableProps<T extends ReportRow> {
 
   rowActions: RowAction<T>[];
   onRowAction: (action: RowAction<T>, row: T) => void;
+  bulkActions: BulkAction<T>[];
+  onBulkAction: (action: BulkAction<T>) => void;
   /** Stretch to the parent's height; the empty / loading / error state is centred in the space. */
   fill?: boolean;
   /** Placeholder rows shown on first load: the page size, so the shimmer is as tall as the data will be. */
@@ -54,13 +56,14 @@ function renderCell<T extends ReportRow>(column: ReportColumn<T>, row: T): React
   if (column.type === 'badge' && text) {
     const raw = String(readValue(row, column.key));
     const color = column.badgeColors?.[raw] ?? BADGE_COLORS[raw] ?? 'default';
-    return <Chip label={text} color={color} size="small" variant="outlined" sx={{ height: 20, fontSize: 11.5 }} />;
+    return <Chip label={text} color={color} size="small" variant="outlined" sx={{ height: 20, fontSize: 11.5, borderRadius: '4px' }} />;
   }
   return text || '—';
 }
 
 export function ReportTable<T extends ReportRow>(props: ReportTableProps<T>) {
-  const { columns, rows, selectable, selectedIds, onSelectionChange, rowActions, sort } = props;
+  const { columns, rows, selectable, selectedIds, onSelectionChange, rowActions, bulkActions, sort } = props;
+  const showBulkBar = selectedIds.length > 0 && bulkActions.length > 0;
 
   const allSelected = rows.length > 0 && rows.every((row) => selectedIds.includes(row.id));
   const someSelected = rows.some((row) => selectedIds.includes(row.id));
@@ -114,10 +117,21 @@ export function ReportTable<T extends ReportRow>(props: ReportTableProps<T>) {
     : state
     ? null
     : rows.map((row) => (
-        <TableRow key={row.id} hover selected={selectedIds.includes(row.id)}>
+        <TableRow
+          key={row.id}
+          hover
+          selected={selectedIds.includes(row.id)}
+          // Row actions appear on hover or keyboard focus; always shown on touch screens (no hover there).
+          sx={{
+            '& .row-actions': { opacity: 0 },
+            '&:hover .row-actions, &:focus-within .row-actions': { opacity: 1 },
+            '@media (hover: none)': { '& .row-actions': { opacity: 1 } },
+          }}
+        >
           {selectable && (
             <TableCell padding="checkbox">
               <Checkbox
+                size="small"
                 checked={selectedIds.includes(row.id)}
                 onChange={() => toggleRow(row.id)}
                 slotProps={{ input: { 'aria-label': `Select row ${row.id}` } }}
@@ -134,21 +148,21 @@ export function ReportTable<T extends ReportRow>(props: ReportTableProps<T>) {
           ))}
           {rowActions.length > 0 && (
             <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-              <Stack direction="row" spacing={0.5} justifyContent="flex-end">
+              <Stack className="row-actions" direction="row" spacing={0.5} justifyContent="flex-end">
                 {rowActions
                   .filter((action) => !action.hidden?.(row))
                   .map((action) =>
                     action.icon ? (
-                      <Tooltip key={action.key} title={action.label}>
+                      <TooltipPopup key={action.key} content={action.label}>
                         <IconButton
                           size="small"
-                          color={action.color ?? 'inherit'}
                           aria-label={action.label}
+                          sx={{ borderRadius: '6px', color: 'text.secondary' }}
                           onClick={() => props.onRowAction(action, row)}
                         >
                           {action.icon}
                         </IconButton>
-                      </Tooltip>
+                      </TooltipPopup>
                     ) : (
                       <Button
                         key={action.key}
@@ -179,26 +193,53 @@ export function ReportTable<T extends ReportRow>(props: ReportTableProps<T>) {
             '& td': { py: 0.75, fontSize: 13 },
             '& td:first-of-type, & th:first-of-type': { pl: props.gutter ?? 2 },
             '& td:last-of-type, & th:last-of-type': { pr: props.gutter ?? 2 },
-            '& th': { py: 1, bgcolor: 'action.hover', color: 'text.secondary', fontWeight: 600, fontSize: 12.5, whiteSpace: 'nowrap' },
+            '& th': { py: 1, color: 'text.secondary', fontWeight: 600, fontSize: 12.5, whiteSpace: 'nowrap' },
+            // On the row, not the cells, so hidden headings (while rows are selected) keep the background.
+            '& thead tr': { bgcolor: 'action.hover' },
           }}
         >
           <TableHead>
             <TableRow>
               {selectable && (
-                <TableCell padding="checkbox">
+                <TableCell padding="checkbox" sx={{ position: 'relative' }}>
                   <Checkbox
+                    size="small"
                     checked={allSelected}
                     indeterminate={someSelected && !allSelected}
                     onChange={toggleAll}
                     disabled={rows.length === 0}
                     slotProps={{ input: { 'aria-label': 'Select all rows' } }}
                   />
+                  {/* While rows are selected, the count and bulk actions cover the headings. The headings stay
+                      (invisible) so the column widths, and so the row heights, do not change. */}
+                  {showBulkBar && (
+                    <Stack
+                      direction="row"
+                      spacing={2}
+                      alignItems="center"
+                      sx={{ position: 'absolute', top: 0, bottom: 0, left: '100%', pl: 2, zIndex: 1 }}
+                    >
+                      <Box component="span" sx={{ mr: 1, fontWeight: 500 }}>{selectedIds.length} selected</Box>
+                      {bulkActions.map((action) => (
+                        <Button
+                          key={action.key}
+                          kind={ButtonType.TEXT}
+                          startIcon={action.icon}
+                          onClick={() => props.onBulkAction(action)}
+                          sx={{ fontWeight: 500 }}
+                        >
+                          {action.label}
+                        </Button>
+                      ))}
+                    </Stack>
+                  )}
                 </TableCell>
               )}
               {columns.map((column) => (
                 <TableCell
                   key={column.key}
                   sortDirection={sort?.sortBy === column.key ? (sort.sortDirection === 'ASC' ? 'asc' : 'desc') : false}
+                  sx={showBulkBar ? { visibility: 'hidden' } : undefined}
                 >
                   {column.sortable ? (
                     <TableSortLabel
@@ -213,7 +254,8 @@ export function ReportTable<T extends ReportRow>(props: ReportTableProps<T>) {
                   )}
                 </TableCell>
               ))}
-              {rowActions.length > 0 && <TableCell align="right">Actions</TableCell>}
+              {/* No visible heading; screen readers still get "Actions". */}
+              {rowActions.length > 0 && <TableCell aria-label="Actions" />}
             </TableRow>
           </TableHead>
           <TableBody aria-busy={firstLoad} aria-label={firstLoad ? 'Loading' : undefined}>{body}</TableBody>

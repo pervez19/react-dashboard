@@ -4,6 +4,8 @@ import AddIcon from '@mui/icons-material/Add';
 import ViewIcon from '@mui/icons-material/VisibilityOutlined';
 import EditIcon from '@mui/icons-material/EditOutlined';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
+import StatusIcon from '@mui/icons-material/FlagOutlined';
+import PartnerIcon from '@mui/icons-material/HandshakeOutlined';
 import { Report, enumOptions, type ReportConfig } from '../../../shared/components/Report';
 import { useApi } from '../../../shared/hooks/useApi';
 import { useAuth } from '../../../shared/hooks/useAuth';
@@ -46,9 +48,9 @@ export default function ProjectListPage() {
     defaultSort: { sortBy: 'createdAt', sortDirection: 'DESC' },
     exportFileName: 'projects',
     filters: [
-      { key: 'status', label: 'Status', type: 'select', options: enumOptions(PROJECT_STATUSES) },
+      { key: 'status', label: 'Status', type: 'select', icon: <StatusIcon />, options: enumOptions(PROJECT_STATUSES) },
       { key: 'startDate', label: 'Start date', type: 'dateRange' }, // sends startDateFrom / startDateTo
-      ...(canReadPartners ? [{ key: 'partnerId', label: 'Partner', type: 'select' as const, options: partnerOptions }] : []),
+      ...(canReadPartners ? [{ key: 'partnerId', label: 'Partner', type: 'select' as const, icon: <PartnerIcon />, options: partnerOptions }] : []),
     ],
     columns: [
       { key: 'projectName', title: 'Project', sortable: true },
@@ -99,6 +101,7 @@ export default function ProjectListPage() {
       {
         key: 'delete',
         label: 'Delete selected',
+        icon: <DeleteIcon fontSize="small" />,
         permission: PERMISSIONS.DELETE_PROJECT,
         confirm: 'Delete all selected projects? Their active partner assignments are removed too.',
         // shortcut: one DELETE per row (at most one page); add a bulk endpoint if this gets slow.

@@ -3,6 +3,8 @@ import AddIcon from '@mui/icons-material/Add';
 import ViewIcon from '@mui/icons-material/VisibilityOutlined';
 import EditIcon from '@mui/icons-material/EditOutlined';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
+import StatusIcon from '@mui/icons-material/FlagOutlined';
+import OrgTypeIcon from '@mui/icons-material/CorporateFareOutlined';
 import { Report, enumOptions, type ReportConfig } from '../../../shared/components/Report';
 import { notificationService } from '../../../core/services/notificationService';
 import { PERMISSIONS } from '../../../core/constants/permissions';
@@ -30,8 +32,8 @@ export default function PartnerListPage() {
     defaultSort: { sortBy: 'createdAt', sortDirection: 'DESC' },
     exportFileName: 'partners',
     filters: [
-      { key: 'status', label: 'Status', type: 'select', options: enumOptions(PARTNER_STATUSES) },
-      { key: 'organizationType', label: 'Organization type', type: 'select', options: enumOptions(ORGANIZATION_TYPES) },
+      { key: 'status', label: 'Status', type: 'select', icon: <StatusIcon />, options: enumOptions(PARTNER_STATUSES) },
+      { key: 'organizationType', label: 'Organization type', type: 'select', icon: <OrgTypeIcon />, options: enumOptions(ORGANIZATION_TYPES) },
     ],
     columns: [
       { key: 'organizationName', title: 'Organization', sortable: true },
@@ -82,6 +84,7 @@ export default function PartnerListPage() {
       {
         key: 'delete',
         label: 'Delete selected',
+        icon: <DeleteIcon fontSize="small" />,
         permission: PERMISSIONS.DELETE_PARTNER,
         confirm: 'Delete all selected partners? Their active project assignments are removed too.',
         // shortcut: one DELETE per row (at most one page); add a bulk endpoint if this gets slow.

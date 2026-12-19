@@ -110,12 +110,6 @@ export function Report<T extends ReportRow>({ config }: { config: ReportConfig<T
           onRefresh={report.reload}
           onExport={config.exportFileName === false ? undefined : exportCsv}
           headerActions={headerActions}
-          selectedCount={selectedIds.length}
-          bulkActions={bulkActions}
-          onBulkAction={(action) => {
-            const rows = report.rows.filter((row) => selectedIds.includes(row.id));
-            ask(action.confirm, () => action.onClick(rows));
-          }}
         />
       )}
 
@@ -145,6 +139,11 @@ export function Report<T extends ReportRow>({ config }: { config: ReportConfig<T
           onSelectionChange={setSelectedIds}
           rowActions={rowActions}
           onRowAction={(action, row) => ask(action.confirm, () => action.onClick(row))}
+          bulkActions={bulkActions}
+          onBulkAction={(action) => {
+            const rows = report.rows.filter((row) => selectedIds.includes(row.id));
+            ask(action.confirm, () => action.onClick(rows));
+          }}
           fill={!!config.fullPage}
           skeletonRowCount={report.paginate ? report.size : 10}
           gutter={gutter}

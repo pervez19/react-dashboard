@@ -1,12 +1,13 @@
 import { useState, type ReactElement } from 'react';
 import { Link as RouterLink, NavLink } from 'react-router-dom';
-import { Avatar, Box, ButtonBase, Divider, ListItemIcon, Menu, MenuItem, Stack, Tooltip, Typography } from '@mui/material';
+import { Avatar, Box, ButtonBase, Divider, ListItemIcon, Menu, MenuItem, Stack, Typography } from '@mui/material';
 import BrandIcon from '@mui/icons-material/Handshake';
 import DarkModeIcon from '@mui/icons-material/DarkModeOutlined';
 import LightModeIcon from '@mui/icons-material/LightModeOutlined';
 import LogoutIcon from '@mui/icons-material/Logout';
 import { useAuth } from '../../../shared/hooks/useAuth';
 import { useTheme } from '../../../shared/hooks/useTheme';
+import { TooltipPopup } from '../TooltipPopup/TooltipPopup';
 import { getInitials } from '../../utils/commonUtils';
 import { APP_NAME, ROUTES } from '../../constants/appConstants';
 import type { NavItem } from '../../../shared/types/sharedTypes';
@@ -31,34 +32,9 @@ const iconButtonSx = {
   '&.active': { bgcolor: ACTIVE, color: '#fff' },
 } as const;
 
-const TOOLTIP_BG = '#222222';
-
 /** The name shows in a tooltip to the right of the rail (also on keyboard focus). */
 function RailTooltip({ name, children }: { name: string; children: ReactElement }) {
-  return (
-    <Tooltip
-      title={name}
-      placement="right"
-      enterTouchDelay={300}
-      slotProps={{
-        popper: { modifiers: [{ name: 'offset', options: { offset: [0, 8] } }] },
-        tooltip: {
-          sx: {
-            bgcolor: TOOLTIP_BG,
-            color: '#fff',
-            fontSize: 12.5,
-            fontWeight: 500,
-            px: 1.25,
-            py: 0.75,
-            borderRadius: 0.5,
-            boxShadow: '0 4px 14px rgba(16, 26, 54, 0.25)',
-          },
-        },
-      }}
-    >
-      {children}
-    </Tooltip>
-  );
+  return <TooltipPopup content={name} placement="right" arrow={false}>{children}</TooltipPopup>;
 }
 
 /**

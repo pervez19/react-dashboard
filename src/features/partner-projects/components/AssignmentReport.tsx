@@ -2,6 +2,8 @@ import { useState } from 'react';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/EditOutlined';
 import RemoveIcon from '@mui/icons-material/LinkOff';
+import RelationshipIcon from '@mui/icons-material/LinkOutlined';
+import StatusIcon from '@mui/icons-material/FlagOutlined';
 import { Report, enumOptions, type ReportColumn, type ReportConfig, type ReportFilter } from '../../../shared/components/Report';
 import { notificationService } from '../../../core/services/notificationService';
 import { PERMISSIONS } from '../../../core/constants/permissions';
@@ -51,11 +53,11 @@ export function AssignmentReport({ partner, project, title, description, fullPag
   ];
 
   const filters: ReportFilter[] = [
-    { key: 'relationshipType', label: 'Relationship', type: 'select', options: enumOptions(RELATIONSHIP_TYPES) },
+    { key: 'relationshipType', label: 'Relationship', type: 'select', icon: <RelationshipIcon />, options: enumOptions(RELATIONSHIP_TYPES) },
   ];
   // Only the account-wide list can show removed assignments; the per-partner/project lists are active only.
   if (!partner && !project) {
-    filters.push({ key: 'status', label: 'Status', type: 'select', options: enumOptions(ASSIGNMENT_STATUSES) });
+    filters.push({ key: 'status', label: 'Status', type: 'select', icon: <StatusIcon />, options: enumOptions(ASSIGNMENT_STATUSES) });
   }
 
   const removeAssignment = async (row: Assignment) => {

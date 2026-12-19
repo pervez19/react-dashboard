@@ -42,6 +42,8 @@ export interface ReportFilter {
   label: string;
   type: FilterType;
   options?: FilterOption[];
+  /** Shown at the start of the filter. Default: an icon for the filter type. */
+  icon?: ReactNode;
 }
 
 /** Filter values by request parameter name. */
@@ -86,7 +88,10 @@ export interface RowAction<T> {
 /** A button shown while rows are selected; gets the selected rows. */
 export interface BulkAction<T> {
   key: string;
+  /** Tooltip when there is an icon, otherwise the button text. */
   label: string;
+  /** Shown as an icon button in the table heading while rows are selected. */
+  icon?: ReactNode;
   permission?: string;
   confirm?: boolean | string;
   onClick: (rows: T[]) => void | Promise<unknown>;

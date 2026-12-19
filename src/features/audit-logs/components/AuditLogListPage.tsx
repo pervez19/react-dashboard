@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Box, Grid, Stack, Typography } from '@mui/material';
 import ViewIcon from '@mui/icons-material/VisibilityOutlined';
+import RecordTypeIcon from '@mui/icons-material/CategoryOutlined';
+import ActionIcon from '@mui/icons-material/BoltOutlined';
+import RecordIdIcon from '@mui/icons-material/TagOutlined';
 import { Report, enumOptions, humanize, type ReportConfig } from '../../../shared/components/Report';
 import { Modal } from '../../../shared/components/Modal/Modal';
 import { useAuth } from '../../../shared/hooks/useAuth';
@@ -42,9 +45,9 @@ export default function AuditLogListPage() {
     defaultSort: { sortBy: 'performedAt', sortDirection: 'DESC' },
     exportFileName: 'audit-logs',
     filters: [
-      { key: 'entityType', label: 'Record type', type: 'select', options: enumOptions(AUDIT_ENTITY_TYPES) },
-      { key: 'action', label: 'Action', type: 'select', options: enumOptions(AUDIT_ACTIONS) },
-      { key: 'entityId', label: 'Record id', type: 'text' },
+      { key: 'entityType', label: 'Record type', type: 'select', icon: <RecordTypeIcon />, options: enumOptions(AUDIT_ENTITY_TYPES) },
+      { key: 'action', label: 'Action', type: 'select', icon: <ActionIcon />, options: enumOptions(AUDIT_ACTIONS) },
+      { key: 'entityId', label: 'Record id', type: 'text', icon: <RecordIdIcon /> },
     ],
     columns: [
       { key: 'performedAt', title: 'When', type: 'datetime', sortable: true },

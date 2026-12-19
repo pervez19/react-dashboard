@@ -10,7 +10,7 @@ import ViewColumnIcon from '@mui/icons-material/ViewColumnOutlined';
 import DownloadIcon from '@mui/icons-material/FileDownloadOutlined';
 import { Button } from '../Button/Button';
 import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
-import type { BulkAction, HeaderAction, ReportColumn } from './reportTypes';
+import type { HeaderAction, ReportColumn } from './reportTypes';
 
 /** Square, outlined icon buttons next to the search box. */
 const toolSx = {
@@ -42,9 +42,6 @@ interface ReportToolbarProps<T> {
   onExport?: () => void;
   headerActions: HeaderAction[];
 
-  selectedCount: number;
-  bulkActions: BulkAction<T>[];
-  onBulkAction: (action: BulkAction<T>) => void;
 }
 
 export function ReportToolbar<T>(props: ReportToolbarProps<T>) {
@@ -141,17 +138,6 @@ export function ReportToolbar<T>(props: ReportToolbarProps<T>) {
           ))}
         </Stack>
       </Stack>
-
-      {props.selectedCount > 0 && props.bulkActions.length > 0 && (
-        <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 2, p: 1, borderRadius: 1, bgcolor: 'action.selected' }}>
-          <Typography variant="body2" sx={{ mx: 1 }}>{props.selectedCount} selected</Typography>
-          {props.bulkActions.map((action) => (
-            <Button key={action.key} kind={ButtonType.SECONDARY} size="small" onClick={() => props.onBulkAction(action)}>
-              {action.label}
-            </Button>
-          ))}
-        </Stack>
-      )}
 
       <Menu anchorEl={columnMenu} open={!!columnMenu} onClose={() => setColumnMenu(null)}>
         {columns.map((column) => {
