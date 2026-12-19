@@ -1,3 +1,4 @@
+import { CONTROL_HEIGHT, CONTROL_RADIUS } from '../../../core/constants/themeConstants';
 import type { ChipProps } from '@mui/material';
 import type { Page } from '../../types/sharedTypes';
 import type { FilterValues, ReportColumn, ReportParams, ReportSort } from './reportTypes';
@@ -133,3 +134,20 @@ export function downloadCsv(fileName: string, csv: string): void {
   link.click();
   URL.revokeObjectURL(url);
 }
+
+/** A filter that opens a panel (date range, multi-select): looks like the outlined input filters next to it. */
+export const filterButtonSx = (open: boolean) => ({
+  height: CONTROL_HEIGHT,
+  px: 1.25,
+  gap: 1,
+  border: 1,
+  // Same border colour as MUI's outlined inputs.
+  borderColor: open ? 'primary.main' : 'rgba(var(--mui-palette-common-onBackgroundChannel) / 0.23)',
+  borderRadius: CONTROL_RADIUS,
+  fontSize: 13,
+  color: 'text.secondary',
+  width: { xs: '100%', sm: 'auto' },
+  justifyContent: 'flex-start',
+  '&:hover': { borderColor: 'text.primary' },
+  '& svg': { fontSize: 18 },
+});

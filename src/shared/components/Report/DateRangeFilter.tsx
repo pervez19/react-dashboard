@@ -2,7 +2,8 @@ import { useState, type MouseEvent, type ReactNode } from 'react';
 import { Box, ButtonBase, IconButton, List, ListItemButton, Popover, Stack, Typography } from '@mui/material';
 import CalendarIcon from '@mui/icons-material/CalendarTodayOutlined';
 import ArrowIcon from '@mui/icons-material/ArrowRightAlt';
-import { CONTROL_HEIGHT, CONTROL_RADIUS } from '../../../core/constants/themeConstants';
+import { CONTROL_RADIUS } from '../../../core/constants/themeConstants';
+import { filterButtonSx } from './reportUtils';
 import PrevIcon from '@mui/icons-material/KeyboardArrowLeft';
 import NextIcon from '@mui/icons-material/KeyboardArrowRight';
 import PrevYearIcon from '@mui/icons-material/KeyboardDoubleArrowLeft';
@@ -133,21 +134,7 @@ export function DateRangeFilter({ label, icon, from, to, onChange }: DateRangeFi
       <ButtonBase
         onClick={open}
         aria-label={`${label}: ${from ? pretty(from) : 'All time'} to ${to ? pretty(to) : 'Today'}`}
-        sx={{
-          height: CONTROL_HEIGHT,
-          px: 1.25,
-          gap: 1,
-          border: 1,
-          // Same border colour as MUI's outlined inputs.
-          borderColor: anchor ? 'primary.main' : 'rgba(var(--mui-palette-common-onBackgroundChannel) / 0.23)',
-          borderRadius: CONTROL_RADIUS,
-          fontSize: 13,
-          color: 'text.secondary',
-          width: { xs: '100%', sm: 'auto' },
-          justifyContent: 'flex-start',
-          '&:hover': { borderColor: 'text.primary' },
-          '& svg': { fontSize: 18 },
-        }}
+        sx={filterButtonSx(!!anchor)}
       >
         {icon ?? <CalendarIcon />}
         <Box component="span" sx={{ minWidth: 90, textAlign: 'left', color: from ? 'text.primary' : undefined }}>

@@ -9,6 +9,7 @@ import NumberIcon from '@mui/icons-material/NumbersOutlined';
 import { Button } from '../Button/Button';
 import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
 import { DateRangeFilter } from './DateRangeFilter';
+import { MultiSelectFilter } from './MultiSelectFilter';
 import type { FilterType, FilterValues, ReportFilter } from './reportTypes';
 
 interface ReportFiltersProps {
@@ -81,7 +82,6 @@ export function ReportFilters({ filters, applied, onApply, gutter }: ReportFilte
     const icon = filter.icon ?? DEFAULT_ICONS[type];
     const adornment = { startAdornment: <InputAdornment position="start">{icon}</InputAdornment> };
     const common = { size: 'small' as const, margin: 'none' as const, fullWidth: false, sx: FIELD_SX };
-    const optionLabel = (v: string) => options.find((o) => o.value === v)?.label ?? v;
 
     switch (type) {
       case 'select':
@@ -107,29 +107,7 @@ export function ReportFilters({ filters, applied, onApply, gutter }: ReportFilte
       }
       case 'multiSelect':
         return (
-          <TextField
-            key={key} select value={list(key)} {...common}
-            onChange={(e) => {
-              const value: unknown = e.target.value;
-              set(key, Array.isArray(value) ? (value as string[]) : String(value).split(','));
-            }}
-            slotProps={{
-              input: adornment,
-              select: {
-                multiple: true,
-                displayEmpty: true,
-                SelectDisplayProps: { 'aria-label': label },
-                renderValue: (selected) => {
-                  const values = selected as string[];
-                  return values.length
-                    ? `${label}: ${values.map(optionLabel).join(', ')}`
-                    : <Box component="span" sx={PLACEHOLDER_SX}>{label}</Box>;
-                },
-              },
-            }}
-          >
-            {options.map((o) => <MenuItem key={o.value} value={o.value}>{o.label}</MenuItem>)}
-          </TextField>
+          <MultiSelectFilter key={key} label={label} icon={icon} options={options} value={list(key)} onChange={(v) => set(key, v)} />
         );
       case 'date':
         return (
