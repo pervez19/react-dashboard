@@ -113,6 +113,7 @@ export function Report<T extends ReportRow>({ config }: { config: ReportConfig<T
           onExport={config.exportFileName === false ? undefined : exportCsv}
           headerActions={headerActions}
           view={view}
+          showViewToggle={config.gridView !== false}
           onViewChange={(next) => {
             setView(next);
             setSelectedIds([]); // the grid has no selection
@@ -145,6 +146,7 @@ export function Report<T extends ReportRow>({ config }: { config: ReportConfig<T
             fill={!!config.fullPage}
             skeletonCount={report.paginate ? report.size : 10}
             gutter={gutter}
+            renderCard={config.gridView ? config.gridView.renderCard : undefined}
           />
         ) : (
           <ReportTable

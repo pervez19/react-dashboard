@@ -97,6 +97,12 @@ export interface BulkAction<T> {
   onClick: (rows: T[]) => void | Promise<unknown>;
 }
 
+/**
+ * Draws one card of the grid view. `actions` is the ⋮ button with the row actions
+ * (false when the row has none): place it anywhere in the card.
+ */
+export type GridCardRenderer<T> = (row: T, actions: ReactNode) => ReactNode;
+
 export interface ReportConfig<T extends ReportRow> {
   title?: string;
   description?: string;
@@ -129,4 +135,9 @@ export interface ReportConfig<T extends ReportRow> {
   emptyMessage?: string;
   /** Change this number to make the table reload (e.g. after a dialog saved something). */
   reloadKey?: number;
+  /**
+   * Grid view (list / grid buttons in the toolbar). On by default.
+   * `false` hides the buttons; `renderCard` replaces the built-in card with your own design.
+   */
+  gridView?: false | { renderCard?: GridCardRenderer<T> };
 }

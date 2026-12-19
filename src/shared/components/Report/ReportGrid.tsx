@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Alert, Box, IconButton, ListItemIcon, Menu, MenuItem, Paper, Stack, Typography } from '@mui/material';
 import MoreIcon from '@mui/icons-material/MoreVert';
 import NoRecordsIcon from '@mui/icons-material/ContentPasteSearchOutlined';
@@ -7,7 +7,7 @@ import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
 import { EmptyState } from '../EmptyState/EmptyState';
 import { Skeleton } from '../../../core/components/Skeleton/Skeleton';
 import { renderCell } from './ReportTable';
-import type { ReportColumn, ReportRow, RowAction } from './reportTypes';
+import type { GridCardRenderer, ReportColumn, ReportRow, RowAction } from './reportTypes';
 
 interface ReportGridProps<T extends ReportRow> {
   columns: ReportColumn<T>[];
@@ -21,6 +21,8 @@ interface ReportGridProps<T extends ReportRow> {
   /** Stretch to the parent's height. */
   fill?: boolean;
   skeletonCount: number;
+  /** The page's own card design; default is the built-in card below. */
+  renderCard?: GridCardRenderer<T>;
   gutter: number | { xs: number; md: number };
 }
 
@@ -64,22 +66,24 @@ export function ReportGrid<T extends ReportRow>(props: ReportGridProps<T>) {
         ))
       : rows.map((row) => {
           const actions = rowActions.filter((action) => !action.hidden?.(row));
+          const menuButton: ReactNode = actions.length > 0 && (
+            <IconButton
+              aria-label="Actions"
+              aria-haspopup="menu"
+              sx={{ borderRadius: '6px', color: 'text.secondary', m: '-4px' }}
+              onClick={(e) => setMenu({ anchor: e.currentTarget, row })}
+            >
+              <MoreIcon fontSize="small" />
+            </IconButton>
+          );
+          if (props.renderCard) return <Box key={row.id}>{props.renderCard(row, menuButton)}</Box>;
           return (
             <Paper key={row.id} variant="outlined" sx={{ p: 1.5, '&:hover': { borderColor: 'primary.main' } }}>
               <Stack direction="row" alignItems="flex-start" spacing={1} sx={{ mb: 1 }}>
                 <Typography component="div" sx={{ flex: 1, fontWeight: 600, fontSize: 14, minWidth: 0, overflowWrap: 'anywhere' }}>
                   {titleColumn ? renderCell(titleColumn, row) : row.id}
                 </Typography>
-                {actions.length > 0 && (
-                  <IconButton
-                    aria-label="Actions"
-                    aria-haspopup="menu"
-                    sx={{ borderRadius: '6px', color: 'text.secondary', m: '-4px' }}
-                    onClick={(e) => setMenu({ anchor: e.currentTarget, row })}
-                  >
-                    <MoreIcon fontSize="small" />
-                  </IconButton>
-                )}
+                {menuButton}
               </Stack>
               <Stack spacing={0.75}>
                 {detailColumns.map((column) => (

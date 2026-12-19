@@ -46,6 +46,8 @@ interface ReportToolbarProps<T> {
   onExport?: () => void;
   headerActions: HeaderAction[];
 
+  /** Show the list / grid buttons. */
+  showViewToggle: boolean;
   view: 'list' | 'grid';
   onViewChange: (view: 'list' | 'grid') => void;
 }
@@ -120,18 +122,22 @@ export function ReportToolbar<T>(props: ReportToolbarProps<T>) {
               </IconButton>
             </Tooltip>
           )}
-          <Tooltip title="List view">
-            <IconButton aria-label="List view" aria-pressed={props.view === 'list'} onClick={() => props.onViewChange('list')}
-              sx={props.view === 'list' ? toolActiveSx : toolSx}>
-              <ListViewIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="Grid view">
-            <IconButton aria-label="Grid view" aria-pressed={props.view === 'grid'} onClick={() => props.onViewChange('grid')}
-              sx={props.view === 'grid' ? toolActiveSx : toolSx}>
-              <GridViewIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
+          {props.showViewToggle && (
+            <>
+              <Tooltip title="List view">
+                <IconButton aria-label="List view" aria-pressed={props.view === 'list'} onClick={() => props.onViewChange('list')}
+                  sx={props.view === 'list' ? toolActiveSx : toolSx}>
+                  <ListViewIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title="Grid view">
+                <IconButton aria-label="Grid view" aria-pressed={props.view === 'grid'} onClick={() => props.onViewChange('grid')}
+                  sx={props.view === 'grid' ? toolActiveSx : toolSx}>
+                  <GridViewIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            </>
+          )}
           <Tooltip title="Refresh">
             <IconButton aria-label="Refresh" onClick={props.onRefresh} sx={toolSx}><RefreshIcon fontSize="small" /></IconButton>
           </Tooltip>
