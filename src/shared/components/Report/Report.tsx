@@ -194,7 +194,7 @@ export function Report<T extends ReportRow>({ config }: { config: ReportConfig<T
                 value={report.size}
                 onChange={(event) => report.setSize(Number(event.target.value))}
                 slotProps={{ select: { SelectDisplayProps: { 'aria-label': 'Rows per page' } } }}
-                sx={{ width: 100, '& .MuiOutlinedInput-root': { height: 28, fontSize: 12 } }}
+                sx={{ width: 110 }}
               >
                 {(config.pagination?.pageSizeOptions ?? [10, 20, 50, 100]).map((n) => (
                   <MenuItem key={n} value={n}>{n} / page</MenuItem>

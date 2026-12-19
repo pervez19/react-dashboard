@@ -20,7 +20,7 @@ import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
 import { EmptyState } from '../EmptyState/EmptyState';
 import { Skeleton } from '../../../core/components/Skeleton/Skeleton';
 import { TooltipPopup } from '../../../core/components/TooltipPopup/TooltipPopup';
-import { BADGE_COLORS, CONTROL_RADIUS, formatValue, readValue } from './reportUtils';
+import { BADGE_COLORS, formatValue, readValue } from './reportUtils';
 import type { BulkAction, ReportColumn, ReportRow, ReportSort, RowAction } from './reportTypes';
 
 interface ReportTableProps<T extends ReportRow> {
@@ -157,7 +157,7 @@ export function ReportTable<T extends ReportRow>(props: ReportTableProps<T>) {
                         <IconButton
                           size="small"
                           aria-label={action.label}
-                          sx={{ borderRadius: '6px', color: 'text.secondary' }}
+                          sx={{ color: 'text.secondary' }}
                           onClick={() => props.onRowAction(action, row)}
                         >
                           {action.icon}
@@ -226,7 +226,7 @@ export function ReportTable<T extends ReportRow>(props: ReportTableProps<T>) {
                           kind={ButtonType.TEXT}
                           startIcon={action.icon}
                           onClick={() => props.onBulkAction(action)}
-                          sx={{ fontWeight: 500, borderRadius: CONTROL_RADIUS }}
+                          sx={{ fontWeight: 500 }}
                         >
                           {action.label}
                         </Button>

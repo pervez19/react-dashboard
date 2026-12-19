@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Tooltip, type TooltipProps } from '@mui/material';
+import { CONTROL_RADIUS } from '../../constants/themeConstants';
 
 interface TooltipPopupProps {
   content: ReactNode;
@@ -31,7 +32,7 @@ export function TooltipPopup({ content, children, placement = 'top', arrow = tru
             fontWeight: 500,
             px: 1.25,
             py: 0.75,
-            borderRadius: '6px',
+            borderRadius: CONTROL_RADIUS,
             boxShadow: '0 4px 14px rgba(16, 26, 54, 0.25)',
           },
         },

@@ -133,6 +133,3 @@ export function downloadCsv(fileName: string, csv: string): void {
   link.click();
   URL.revokeObjectURL(url);
 }
-
-/** Corner radius of every toolbar button, search box and filter, so they all match. */
-export const CONTROL_RADIUS = '6px';

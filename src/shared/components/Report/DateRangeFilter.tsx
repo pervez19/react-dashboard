@@ -2,7 +2,7 @@ import { useState, type MouseEvent, type ReactNode } from 'react';
 import { Box, ButtonBase, IconButton, List, ListItemButton, Popover, Stack, Typography } from '@mui/material';
 import CalendarIcon from '@mui/icons-material/CalendarTodayOutlined';
 import ArrowIcon from '@mui/icons-material/ArrowRightAlt';
-import { CONTROL_RADIUS } from './reportUtils';
+import { CONTROL_HEIGHT, CONTROL_RADIUS } from '../../../core/constants/themeConstants';
 import PrevIcon from '@mui/icons-material/KeyboardArrowLeft';
 import NextIcon from '@mui/icons-material/KeyboardArrowRight';
 import PrevYearIcon from '@mui/icons-material/KeyboardDoubleArrowLeft';
@@ -112,7 +112,7 @@ export function DateRangeFilter({ label, icon, from, to, onChange }: DateRangeFi
                 sx={{
                   height: 32,
                   fontSize: 13,
-                  borderRadius: '6px',
+                  borderRadius: CONTROL_RADIUS,
                   color: edge ? 'primary.contrastText' : outside ? 'text.disabled' : iso === today ? 'primary.main' : 'text.primary',
                   fontWeight: iso === today ? 700 : 400,
                   bgcolor: edge ? 'primary.main' : between ? 'action.selected' : 'transparent',
@@ -134,7 +134,7 @@ export function DateRangeFilter({ label, icon, from, to, onChange }: DateRangeFi
         onClick={open}
         aria-label={`${label}: ${from ? pretty(from) : 'All time'} to ${to ? pretty(to) : 'Today'}`}
         sx={{
-          height: 32,
+          height: CONTROL_HEIGHT,
           px: 1.25,
           gap: 1,
           border: 1,

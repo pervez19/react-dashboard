@@ -13,12 +13,12 @@ import GridViewIcon from '@mui/icons-material/GridViewOutlined';
 import { Button } from '../Button/Button';
 import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
 import { TooltipPopup } from '../../../core/components/TooltipPopup/TooltipPopup';
-import { CONTROL_RADIUS } from './reportUtils';
+import { CONTROL_HEIGHT } from '../../../core/constants/themeConstants';
 import type { HeaderAction, ReportColumn } from './reportTypes';
 
 /** Square, outlined icon buttons next to the search box. */
 const toolSx = {
-  width: 32, height: 32, borderRadius: CONTROL_RADIUS, border: 1, borderColor: 'divider', bgcolor: 'background.paper', color: 'text.secondary',
+  width: CONTROL_HEIGHT, height: CONTROL_HEIGHT, border: 1, borderColor: 'divider', bgcolor: 'background.paper', color: 'text.secondary',
   '&:hover': { bgcolor: 'background.paper', color: 'primary.main', borderColor: 'primary.main' },
 } as const;
 /** The chosen view button: primary border and icon. */
@@ -111,7 +111,7 @@ export function ReportToolbar<T>(props: ReportToolbarProps<T>) {
                 },
               }}
               fullWidth={false}
-              sx={{ width: { xs: '100%', sm: 220 }, '& .MuiOutlinedInput-root': { bgcolor: 'background.paper', borderRadius: CONTROL_RADIUS } }}
+              sx={{ width: { xs: '100%', sm: 220 }, '& .MuiOutlinedInput-root': { bgcolor: 'background.paper' } }}
             />
           )}
 
@@ -157,7 +157,6 @@ export function ReportToolbar<T>(props: ReportToolbarProps<T>) {
               key={action.key}
               kind={action.variant === 'outlined' ? ButtonType.SECONDARY : action.variant === 'text' ? ButtonType.TEXT : ButtonType.PRIMARY}
               startIcon={action.icon}
-              sx={{ borderRadius: CONTROL_RADIUS }}
               onClick={action.onClick}
             >
               {action.label}

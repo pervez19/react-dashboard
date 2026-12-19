@@ -70,7 +70,7 @@ export function ReportGrid<T extends ReportRow>(props: ReportGridProps<T>) {
             <IconButton
               aria-label="Actions"
               aria-haspopup="menu"
-              sx={{ borderRadius: '6px', color: 'text.secondary', m: '-4px' }}
+              sx={{ color: 'text.secondary', m: '-4px' }}
               onClick={(e) => setMenu({ anchor: e.currentTarget, row })}
             >
               <MoreIcon fontSize="small" />
