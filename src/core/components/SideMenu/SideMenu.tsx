@@ -13,7 +13,7 @@ import { APP_NAME, ROUTES } from '../../constants/appConstants';
 import type { NavItem } from '../../../shared/types/sharedTypes';
 
 /** The page content is offset by this much. */
-export const SIDE_MENU_WIDTH = 56;
+export const SIDE_MENU_WIDTH = 52;
 
 // The rail is near-black in both light and dark mode, so its colours are fixed rather than taken from the theme.
 // Soft contrast on purpose: pure white on pure black is tiring to look at.
@@ -23,8 +23,8 @@ const HOVER = 'rgba(255, 255, 255, 0.08)';
 const ACTIVE = '#3a3a3a';
 
 const iconButtonSx = {
-  width: 38,
-  height: 38,
+  width: 36,
+  height: 36,
   borderRadius: '4px',
   color: TEXT,
   '& svg': { fontSize: 20 },
