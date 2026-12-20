@@ -52,6 +52,9 @@ interface ReportTableProps<T extends ReportRow> {
   gutter?: number | { xs: number; md: number };
 }
 
+/** Numbers and money line up on the right, in the heading and the cells alike. */
+const alignOf = <T,>(column: ReportColumn<T>) => (column.type === 'number' || column.type === 'currency' ? 'right' : 'left');
+
 export function renderCell<T extends ReportRow>(column: ReportColumn<T>, row: T): ReactNode {
   if (column.render) return column.render(row);
   const text = formatValue(column, row);
@@ -148,7 +151,7 @@ export function ReportTable<T extends ReportRow>(props: ReportTableProps<T>) {
           {columns.map((column) => (
             <TableCell
               key={column.key}
-              align={column.type === 'number' || column.type === 'currency' ? 'right' : 'left'}
+              align={alignOf(column)}
             >
               {renderCell(column, row)}
             </TableCell>
@@ -249,6 +252,7 @@ export function ReportTable<T extends ReportRow>(props: ReportTableProps<T>) {
               {columns.map((column) => (
                 <TableCell
                   key={column.key}
+                  align={alignOf(column)}
                   sortDirection={sort?.sortBy === column.key ? (sort.sortDirection === 'ASC' ? 'asc' : 'desc') : false}
                   sx={showBulkBar ? { visibility: 'hidden' } : undefined}
                 >
