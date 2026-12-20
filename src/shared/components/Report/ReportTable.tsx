@@ -52,8 +52,9 @@ interface ReportTableProps<T extends ReportRow> {
   gutter?: number | { xs: number; md: number };
 }
 
-/** Numbers and money line up on the right, in the heading and the cells alike. */
-const alignOf = <T,>(column: ReportColumn<T>) => (column.type === 'number' || column.type === 'currency' ? 'right' : 'left');
+/** Heading and cells share one alignment: the column's own, else numbers and money on the right. */
+const alignOf = <T,>(column: ReportColumn<T>) =>
+  column.align ?? (column.type === 'number' || column.type === 'currency' ? 'right' : 'left');
 
 export function renderCell<T extends ReportRow>(column: ReportColumn<T>, row: T): ReactNode {
   if (column.render) return column.render(row);

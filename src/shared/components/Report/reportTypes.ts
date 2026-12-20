@@ -15,6 +15,8 @@ export interface ReportColumn<T> {
   title: string;
   type?: ColumnType;
   sortable?: boolean;
+  /** Heading and cells. Default: 'right' for number and currency columns, 'left' for the rest. */
+  align?: 'left' | 'center' | 'right';
   /** Hidden at first; the user can show it from the column menu. */
   hidden?: boolean;
   /** Chip colours for `badge` columns, e.g. { ACTIVE: 'success' }. Falls back to BADGE_COLORS. */
