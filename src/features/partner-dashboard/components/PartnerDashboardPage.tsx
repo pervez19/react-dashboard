@@ -1,7 +1,7 @@
 import { useCallback, type ReactNode } from 'react';
 import { Link as RouterLink, generatePath } from 'react-router-dom';
 import {
-  Alert, Box, Card, CardContent, Chip, Grid, LinearProgress, Link, List, ListItem, ListItemText, Stack, Typography,
+  Alert, Box, Card, CardContent, Grid, LinearProgress, Link, List, ListItem, ListItemText, Stack, Typography,
 } from '@mui/material';
 import { Button } from '../../../shared/components/Button/Button';
 import { LinesSkeleton, Loading, Skeleton } from '../../../core/components/Skeleton/Skeleton';
@@ -15,6 +15,7 @@ import { ROUTES } from '../../../core/constants/appConstants';
 import type { ApiError } from '../../../core/interceptors/errorInterceptor';
 import { useAuth } from '../../../shared/hooks/useAuth';
 import { partnerDashboardService } from '../services/partnerDashboardService';
+import { StatusBadge } from '../../../shared/components/StatusBadge/StatusBadge';
 
 /** Shows a shimmering placeholder (text lines unless `skeleton` is given), an error with Retry, or the content. */
 function Loadable<T>(props: {
@@ -159,7 +160,7 @@ export default function PartnerDashboardPage() {
                   <List disablePadding>
                     {r.recentPartners.map((p) => (
                       <ListItem key={p.id} divider disableGutters secondaryAction={
-                        <Chip size="small" variant="outlined" label={humanize(p.status)} color={BADGE_COLORS[p.status]} />
+                        <StatusBadge label={humanize(p.status)} color={BADGE_COLORS[p.status]} />
                       }>
                         <ListItemText
                           primary={<Link component={RouterLink} to={generatePath(ROUTES.PARTNER_DETAILS, { id: String(p.id) })}>{p.organizationName}</Link>}
@@ -183,7 +184,7 @@ export default function PartnerDashboardPage() {
                   <List disablePadding>
                     {r.recentProjects.map((p) => (
                       <ListItem key={p.id} divider disableGutters secondaryAction={
-                        <Chip size="small" variant="outlined" label={humanize(p.status)} color={BADGE_COLORS[p.status]} />
+                        <StatusBadge label={humanize(p.status)} color={BADGE_COLORS[p.status]} />
                       }>
                         <ListItemText
                           primary={<Link component={RouterLink} to={generatePath(ROUTES.PROJECT_DETAILS, { id: String(p.id) })}>{p.projectName}</Link>}

@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { PencilSimple as EditIcon, Trash as DeleteIcon } from '@phosphor-icons/react';
 import { Link as RouterLink, generatePath, useNavigate, useParams } from 'react-router-dom';
-import { Alert, Chip, Paper, Stack } from '@mui/material';
+import { Alert, Paper, Stack } from '@mui/material';
 import { Button } from '../../../shared/components/Button/Button';
 import { ContentSkeleton } from '../../../core/components/Skeleton/Skeleton';
 import { PageHeader } from '../../../shared/components/PageHeader/PageHeader';
@@ -16,6 +16,7 @@ import { PERMISSIONS } from '../../../core/constants/permissions';
 import { ROUTES } from '../../../core/constants/appConstants';
 import { AssignmentReport } from '../../partner-projects/components/AssignmentReport';
 import { projectService } from '../services/projectService';
+import { StatusBadge } from '../../../shared/components/StatusBadge/StatusBadge';
 
 const dateTime = (epochMs: number) => new Date(epochMs).toLocaleString();
 // "yyyy-MM-dd" is a calendar date: format it in UTC so it never shifts by a day.
@@ -75,7 +76,7 @@ export default function ProjectDetailsPage() {
       <Paper variant="outlined" sx={{ p: { xs: 2, md: 3 } }}>
         <DetailList
           items={[
-            { label: 'Status', value: <Chip size="small" variant="outlined" label={humanize(project.status)} color={BADGE_COLORS[project.status]} /> },
+            { label: 'Status', value: <StatusBadge label={humanize(project.status)} color={BADGE_COLORS[project.status]} /> },
             { label: 'Start date', value: calendarDate(project.startDate) },
             { label: 'End date', value: calendarDate(project.endDate) },
             { label: 'Budget', value: money(project.budget) },

@@ -3,7 +3,6 @@ import {
   Alert,
   Box,
   Checkbox,
-  Chip,
   IconButton,
   Stack,
   Table,
@@ -22,6 +21,7 @@ import { Skeleton } from '../../../core/components/Skeleton/Skeleton';
 import { TooltipPopup } from '../../../core/components/TooltipPopup/TooltipPopup';
 import { BADGE_COLORS, formatValue, isControlClick, readValue } from './reportUtils';
 import type { BulkAction, ReportColumn, ReportRow, ReportSort, RowAction } from './reportTypes';
+import { StatusBadge } from '../StatusBadge/StatusBadge';
 
 interface ReportTableProps<T extends ReportRow> {
   columns: ReportColumn<T>[];
@@ -58,7 +58,7 @@ export function renderCell<T extends ReportRow>(column: ReportColumn<T>, row: T)
   if (column.type === 'badge' && text) {
     const raw = String(readValue(row, column.key));
     const color = column.badgeColors?.[raw] ?? BADGE_COLORS[raw] ?? 'default';
-    return <Chip label={text} color={color} size="small" variant="outlined" sx={{ height: 20, fontSize: 11.5, borderRadius: '4px' }} />;
+    return <StatusBadge label={text} color={color} />;
   }
   return text || '—';
 }

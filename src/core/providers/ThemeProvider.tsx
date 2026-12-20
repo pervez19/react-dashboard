@@ -47,6 +47,7 @@ const theme = createTheme({
     },
     MuiIconButton: { defaultProps: { size: 'small' }, styleOverrides: { root: { borderRadius: CONTROL_RADIUS } } },
     MuiChip: { defaultProps: { size: 'small' } },
+    MuiPaginationItem: { styleOverrides: { rounded: { borderRadius: CONTROL_RADIUS } } },
     MuiMenuItem: { defaultProps: { dense: true } },
     MuiPaper: { styleOverrides: { outlined: { borderColor: 'var(--mui-palette-divider)' } } },
     MuiTextField: { defaultProps: { fullWidth: true, margin: 'dense', size: 'small' } },

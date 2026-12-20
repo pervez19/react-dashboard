@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { PencilSimple as EditIcon, Trash as DeleteIcon } from '@phosphor-icons/react';
 import { Link as RouterLink, generatePath, useNavigate, useParams } from 'react-router-dom';
-import { Alert, Chip, Divider, Link, Paper, Stack, Typography } from '@mui/material';
+import { Alert, Divider, Link, Paper, Stack, Typography } from '@mui/material';
 import { Button } from '../../../shared/components/Button/Button';
 import { ContentSkeleton } from '../../../core/components/Skeleton/Skeleton';
 import { PageHeader } from '../../../shared/components/PageHeader/PageHeader';
@@ -16,6 +16,7 @@ import { PERMISSIONS } from '../../../core/constants/permissions';
 import { ROUTES } from '../../../core/constants/appConstants';
 import { AssignmentReport } from '../../partner-projects/components/AssignmentReport';
 import { partnerService } from '../services/partnerService';
+import { StatusBadge } from '../../../shared/components/StatusBadge/StatusBadge';
 
 const dateTime = (epochMs: number) => new Date(epochMs).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -70,7 +71,7 @@ export default function PartnerDetailsPage() {
       <Paper variant="outlined" sx={{ p: 2 }}>
         <DetailList
           items={[
-            { label: 'Status', value: <Chip size="small" variant="outlined" label={humanize(partner.status)} color={BADGE_COLORS[partner.status]} /> },
+            { label: 'Status', value: <StatusBadge label={humanize(partner.status)} color={BADGE_COLORS[partner.status]} /> },
             { label: 'Organization type', value: humanize(partner.organizationType) },
             { label: 'Contact person', value: partner.contactPerson },
             { label: 'Email', value: partner.email && <Link href={`mailto:${partner.email}`}>{partner.email}</Link> },
