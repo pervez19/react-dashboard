@@ -151,3 +151,10 @@ export const filterButtonSx = (open: boolean) => ({
   '&:hover': { borderColor: 'text.primary' },
   '& svg': { fontSize: 18 },
 });
+
+/**
+ * True when a click landed on a control inside a row or card (a toggle, link, button or input from a custom cell),
+ * so the row should not also open.
+ */
+export const isControlClick = (target: EventTarget) =>
+  target instanceof Element && !!target.closest('button, a, input, select, textarea, label, [role="button"], [role="switch"]');

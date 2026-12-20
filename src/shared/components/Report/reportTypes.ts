@@ -20,6 +20,10 @@ export interface ReportColumn<T> {
   /** Chip colours for `badge` columns, e.g. { ACTIVE: 'success' }. Falls back to BADGE_COLORS. */
   badgeColors?: Record<string, ChipProps['color']>;
   /** Custom cell content. CSV export still uses the plain value. */
+  /**
+   * Custom cell content (a toggle, a styled date, an avatar...), in list and grid view.
+   * Clicks on controls inside it (switch, button, link, input) do not open the row.
+   */
   render?: (row: T) => ReactNode;
 }
 

@@ -109,6 +109,21 @@ describe('Report', () => {
     expect(screen.queryByRole('button', { name: 'Create partner' })).not.toBeInTheDocument();
   });
 
+  it('does not open the row when a control in a custom cell is clicked', async () => {
+    const onView = jest.fn();
+    const onToggle = jest.fn();
+    const config = baseConfig(fakeFetch());
+    renderReport({
+      ...config,
+      columns: [...config.columns, { key: 'active', title: 'Active', render: () => <input type="checkbox" role="switch" aria-label="Active" onChange={onToggle} /> }],
+      rowActions: [{ key: 'view', label: 'View', onClick: onView }],
+    }, []);
+    await userEvent.click((await screen.findAllByRole('switch', { name: 'Active' }))[0]);
+
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    expect(onView).not.toHaveBeenCalled();
+  });
+
   it('runs the view action when a row is clicked, and shows no View button', async () => {
     const onView = jest.fn();
     renderReport({ ...baseConfig(fakeFetch()), rowActions: [{ key: 'view', label: 'View', onClick: onView }] }, []);

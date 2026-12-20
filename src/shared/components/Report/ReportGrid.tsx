@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { Alert, Box, IconButton, ListItemIcon, Menu, MenuItem, Paper, Stack, Typography } from '@mui/material';
 import MoreIcon from '@mui/icons-material/MoreVert';
 import NoRecordsIcon from '@mui/icons-material/ContentPasteSearchOutlined';
@@ -7,6 +7,7 @@ import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
 import { EmptyState } from '../EmptyState/EmptyState';
 import { Skeleton } from '../../../core/components/Skeleton/Skeleton';
 import { renderCell } from './ReportTable';
+import { isControlClick } from './reportUtils';
 import type { GridCardRenderer, ReportColumn, ReportRow, RowAction } from './reportTypes';
 
 interface ReportGridProps<T extends ReportRow> {
@@ -82,7 +83,7 @@ export function ReportGrid<T extends ReportRow>(props: ReportGridProps<T>) {
             </IconButton>
           );
           const click = props.onRowClick && {
-            onClick: () => props.onRowClick?.(row),
+            onClick: (e: MouseEvent) => !isControlClick(e.target) && props.onRowClick?.(row),
             onKeyDown: (e: KeyboardEvent) => e.key === 'Enter' && e.target === e.currentTarget && props.onRowClick?.(row),
             tabIndex: 0,
             sx: { cursor: 'pointer' },

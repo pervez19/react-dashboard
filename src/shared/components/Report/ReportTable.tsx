@@ -1,4 +1,4 @@
-import type { KeyboardEvent, ReactNode } from 'react';
+import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import {
   Alert,
   Box,
@@ -20,7 +20,7 @@ import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
 import { EmptyState } from '../EmptyState/EmptyState';
 import { Skeleton } from '../../../core/components/Skeleton/Skeleton';
 import { TooltipPopup } from '../../../core/components/TooltipPopup/TooltipPopup';
-import { BADGE_COLORS, formatValue, readValue } from './reportUtils';
+import { BADGE_COLORS, formatValue, isControlClick, readValue } from './reportUtils';
 import type { BulkAction, ReportColumn, ReportRow, ReportSort, RowAction } from './reportTypes';
 
 interface ReportTableProps<T extends ReportRow> {
@@ -123,7 +123,7 @@ export function ReportTable<T extends ReportRow>(props: ReportTableProps<T>) {
           key={row.id}
           hover
           selected={selectedIds.includes(row.id)}
-          onClick={props.onRowClick && (() => props.onRowClick?.(row))}
+          onClick={props.onRowClick && ((e: MouseEvent) => !isControlClick(e.target) && props.onRowClick?.(row))}
           onKeyDown={props.onRowClick && ((e: KeyboardEvent) => e.key === 'Enter' && e.target === e.currentTarget && props.onRowClick?.(row))}
           tabIndex={props.onRowClick ? 0 : undefined}
           // Row actions appear on hover or keyboard focus; always shown on touch screens (no hover there).
@@ -198,6 +198,8 @@ export function ReportTable<T extends ReportRow>(props: ReportTableProps<T>) {
             minWidth: 640,
             '& td, & th': { borderColor: 'divider' },
             '& td': { py: 0.75, fontSize: 13 },
+            // Same row height on every table: a row with action buttons (30px button + 12px padding + 1px border).
+            '& tbody tr': { height: 43 },
             '& td:first-of-type, & th:first-of-type': { pl: props.gutter ?? 2 },
             '& td:last-of-type, & th:last-of-type': { pr: props.gutter ?? 2 },
             '& th': { py: 1, color: 'text.secondary', fontWeight: 600, fontSize: 12.5, whiteSpace: 'nowrap' },
