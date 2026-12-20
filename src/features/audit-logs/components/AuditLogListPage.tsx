@@ -1,6 +1,6 @@
 import { useState } from 'react';
+import { Eye as ViewIcon } from '@phosphor-icons/react';
 import { Box, Grid, Stack, Typography } from '@mui/material';
-import ViewIcon from '@mui/icons-material/VisibilityOutlined';
 import RecordTypeIcon from '@mui/icons-material/CategoryOutlined';
 import ActionIcon from '@mui/icons-material/BoltOutlined';
 import RecordIdIcon from '@mui/icons-material/TagOutlined';
@@ -57,7 +57,7 @@ export default function AuditLogListPage() {
       { key: 'entityId', title: 'Record id' },
     ],
     rowActions: [
-      { key: 'view', label: 'View changes', icon: <ViewIcon fontSize="small" />, onClick: (row) => setSelected(row) },
+      { key: 'view', label: 'View changes', icon: <ViewIcon />, onClick: (row) => setSelected(row) },
     ],
   };
 

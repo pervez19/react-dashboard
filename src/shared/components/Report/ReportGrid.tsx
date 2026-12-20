@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { DotsThreeVertical as MoreIcon } from '@phosphor-icons/react';
 import { Alert, Box, IconButton, ListItemIcon, Menu, MenuItem, Paper, Stack, Typography } from '@mui/material';
-import MoreIcon from '@mui/icons-material/MoreVert';
 import NoRecordsIcon from '@mui/icons-material/ContentPasteSearchOutlined';
 import { Button } from '../Button/Button';
 import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
@@ -79,7 +79,7 @@ export function ReportGrid<T extends ReportRow>(props: ReportGridProps<T>) {
                 setMenu({ anchor: e.currentTarget, row });
               }}
             >
-              <MoreIcon fontSize="small" />
+              <MoreIcon />
             </IconButton>
           );
           const click = props.onRowClick && {
@@ -145,7 +145,7 @@ export function ReportGrid<T extends ReportRow>(props: ReportGridProps<T>) {
                   props.onRowAction(action, menu.row);
                 }}
               >
-                {action.icon && <ListItemIcon>{action.icon}</ListItemIcon>}
+                {action.icon && <ListItemIcon sx={{ fontSize: 18 }}>{action.icon}</ListItemIcon>}
                 {action.label}
               </MenuItem>
             ))}

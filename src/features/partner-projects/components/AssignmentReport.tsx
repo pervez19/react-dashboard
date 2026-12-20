@@ -1,7 +1,6 @@
 import { useState } from 'react';
+import { PencilSimple as EditIcon, LinkBreak as RemoveIcon } from '@phosphor-icons/react';
 import AddIcon from '@mui/icons-material/Add';
-import EditIcon from '@mui/icons-material/EditOutlined';
-import RemoveIcon from '@mui/icons-material/LinkOff';
 import RelationshipIcon from '@mui/icons-material/LinkOutlined';
 import StatusIcon from '@mui/icons-material/FlagOutlined';
 import { Report, enumOptions, type ReportColumn, type ReportConfig, type ReportFilter } from '../../../shared/components/Report';
@@ -97,7 +96,7 @@ export function AssignmentReport({ partner, project, title, description, fullPag
       {
         key: 'edit',
         label: 'Edit',
-        icon: <EditIcon fontSize="small" />,
+        icon: <EditIcon />,
         permission: PERMISSIONS.UPDATE_PARTNER_PROJECT,
         hidden: (row) => row.status !== 'ACTIVE',
         onClick: (row) => setDialog({ mode: 'edit', assignment: row }),
@@ -105,7 +104,7 @@ export function AssignmentReport({ partner, project, title, description, fullPag
       {
         key: 'remove',
         label: 'Remove',
-        icon: <RemoveIcon fontSize="small" />,
+        icon: <RemoveIcon />,
         color: 'error',
         permission: PERMISSIONS.REMOVE_PARTNER_PROJECT,
         hidden: (row) => row.status !== 'ACTIVE',

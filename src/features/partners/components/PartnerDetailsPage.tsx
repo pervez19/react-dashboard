@@ -1,8 +1,7 @@
 import { useCallback, useState } from 'react';
+import { PencilSimple as EditIcon, Trash as DeleteIcon } from '@phosphor-icons/react';
 import { Link as RouterLink, generatePath, useNavigate, useParams } from 'react-router-dom';
 import { Alert, Chip, Divider, Link, Paper, Stack, Typography } from '@mui/material';
-import EditIcon from '@mui/icons-material/EditOutlined';
-import DeleteIcon from '@mui/icons-material/DeleteOutline';
 import { Button } from '../../../shared/components/Button/Button';
 import { ContentSkeleton } from '../../../core/components/Skeleton/Skeleton';
 import { PageHeader } from '../../../shared/components/PageHeader/PageHeader';

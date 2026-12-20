@@ -1,9 +1,7 @@
 import { useCallback } from 'react';
+import { Eye as ViewIcon, PencilSimple as EditIcon, Trash as DeleteIcon } from '@phosphor-icons/react';
 import { generatePath, useNavigate } from 'react-router-dom';
 import AddIcon from '@mui/icons-material/Add';
-import ViewIcon from '@mui/icons-material/VisibilityOutlined';
-import EditIcon from '@mui/icons-material/EditOutlined';
-import DeleteIcon from '@mui/icons-material/DeleteOutline';
 import StatusIcon from '@mui/icons-material/FlagOutlined';
 import PartnerIcon from '@mui/icons-material/HandshakeOutlined';
 import { Report, enumOptions, type ReportConfig } from '../../../shared/components/Report';
@@ -76,14 +74,14 @@ export default function ProjectListPage() {
       {
         key: 'view',
         label: 'View',
-        icon: <ViewIcon fontSize="small" />,
+        icon: <ViewIcon />,
         permission: PERMISSIONS.READ_PROJECTS,
         onClick: (row) => navigate(generatePath(ROUTES.PROJECT_DETAILS, { id: String(row.id) })),
       },
       {
         key: 'edit',
         label: 'Edit',
-        icon: <EditIcon fontSize="small" />,
+        icon: <EditIcon />,
         permission: PERMISSIONS.UPDATE_PROJECT,
         // After saving or going back, the form returns here instead of to the details page.
         onClick: (row) => navigate(generatePath(ROUTES.PROJECT_EDIT, { id: String(row.id) }), { state: { from: ROUTES.PROJECTS } }),
@@ -91,7 +89,7 @@ export default function ProjectListPage() {
       {
         key: 'delete',
         label: 'Delete',
-        icon: <DeleteIcon fontSize="small" />,
+        icon: <DeleteIcon />,
         color: 'error',
         permission: PERMISSIONS.DELETE_PROJECT,
         confirm: 'Delete this project? Its active partner assignments are removed too.',
@@ -102,7 +100,7 @@ export default function ProjectListPage() {
       {
         key: 'delete',
         label: 'Delete selected',
-        icon: <DeleteIcon fontSize="small" />,
+        icon: <DeleteIcon />,
         permission: PERMISSIONS.DELETE_PROJECT,
         confirm: 'Delete all selected projects? Their active partner assignments are removed too.',
         // shortcut: one DELETE per row (at most one page); add a bulk endpoint if this gets slow.
