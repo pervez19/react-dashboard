@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { generatePath, useNavigate, useParams } from 'react-router-dom';
+import { generatePath, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Alert, Grid, MenuItem, Paper, Stack } from '@mui/material';
 import { FormField } from '../../../shared/components/FormField/FormField';
 import { Button } from '../../../shared/components/Button/Button';
@@ -73,6 +73,8 @@ function EditPartner({ id }: { id: string }) {
 
 function PartnerForm({ partner, onReload }: { partner?: Partner; onReload?: () => void }) {
   const navigate = useNavigate();
+  // The page that opened the form (the list passes it); otherwise editing returns to the details page.
+  const from = (useLocation().state as { from?: string } | null)?.from;
   const { accountId } = useAuth();
   const { values, errors, setErrors, handleChange, handleSubmit } = useFormValidation(toFormValues(partner), schema);
   const [saving, setSaving] = useState(false);
@@ -100,7 +102,7 @@ function PartnerForm({ partner, onReload }: { partner?: Partner; onReload?: () =
       if (partner) await partnerService.update(accountId, partner.id, body);
       else await partnerService.create(accountId, body);
       notificationService.success(partner ? 'Partner updated.' : 'Partner created.');
-      navigate(ROUTES.PARTNERS);
+      navigate(partner ? (from ?? generatePath(ROUTES.PARTNER_DETAILS, { id: String(partner.id) })) : ROUTES.PARTNERS);
     } catch (e) {
       const error = normalizeApiError(e);
       setErrors(error.fieldErrors);
@@ -123,7 +125,7 @@ function PartnerForm({ partner, onReload }: { partner?: Partner; onReload?: () =
     <Stack spacing={3}>
       <PageHeader
         title={partner ? `Edit ${partner.organizationName}` : 'Create partner'}
-        backTo={partner ? generatePath(ROUTES.PARTNER_DETAILS, { id: String(partner.id) }) : ROUTES.PARTNERS}
+        backTo={from ?? (partner ? generatePath(ROUTES.PARTNER_DETAILS, { id: String(partner.id) }) : ROUTES.PARTNERS)}
       />
 
       <Paper variant="outlined" component="form" noValidate onSubmit={onSubmit} sx={{ p: { xs: 2, md: 3 } }}>

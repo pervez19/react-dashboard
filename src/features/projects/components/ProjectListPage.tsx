@@ -85,7 +85,8 @@ export default function ProjectListPage() {
         label: 'Edit',
         icon: <EditIcon fontSize="small" />,
         permission: PERMISSIONS.UPDATE_PROJECT,
-        onClick: (row) => navigate(generatePath(ROUTES.PROJECT_EDIT, { id: String(row.id) })),
+        // After saving or going back, the form returns here instead of to the details page.
+        onClick: (row) => navigate(generatePath(ROUTES.PROJECT_EDIT, { id: String(row.id) }), { state: { from: ROUTES.PROJECTS } }),
       },
       {
         key: 'delete',

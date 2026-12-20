@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { generatePath, useNavigate, useParams } from 'react-router-dom';
+import { generatePath, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Alert, Grid, MenuItem, Paper, Stack } from '@mui/material';
 import { FormField } from '../../../shared/components/FormField/FormField';
 import { Button } from '../../../shared/components/Button/Button';
@@ -80,6 +80,8 @@ function EditProject({ id }: { id: string }) {
 
 function ProjectForm({ project, onReload }: { project?: Project; onReload?: () => void }) {
   const navigate = useNavigate();
+  // The page that opened the form (the list passes it); otherwise editing returns to the details page.
+  const from = (useLocation().state as { from?: string } | null)?.from;
   const { accountId } = useAuth();
   const { values, errors, setErrors, handleChange, handleSubmit } = useFormValidation(toFormValues(project), schema);
   const [saving, setSaving] = useState(false);
@@ -104,7 +106,7 @@ function ProjectForm({ project, onReload }: { project?: Project; onReload?: () =
     try {
       const saved = project ? await projectService.update(accountId, project.id, body) : await projectService.create(accountId, body);
       notificationService.success(project ? 'Project updated.' : 'Project created.');
-      navigate(generatePath(ROUTES.PROJECT_DETAILS, { id: String(saved.id) }));
+      navigate((project && from) ?? generatePath(ROUTES.PROJECT_DETAILS, { id: String(saved.id) }));
     } catch (e) {
       const error = normalizeApiError(e);
       setErrors(error.fieldErrors);
@@ -128,7 +130,7 @@ function ProjectForm({ project, onReload }: { project?: Project; onReload?: () =
     <Stack spacing={3}>
       <PageHeader
         title={project ? `Edit ${project.projectName}` : 'Create project'}
-        backTo={project ? generatePath(ROUTES.PROJECT_DETAILS, { id: String(project.id) }) : ROUTES.PROJECTS}
+        backTo={from ?? (project ? generatePath(ROUTES.PROJECT_DETAILS, { id: String(project.id) }) : ROUTES.PROJECTS)}
       />
 
       <Paper variant="outlined" component="form" noValidate onSubmit={onSubmit} sx={{ p: { xs: 2, md: 3 } }}>

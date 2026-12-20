@@ -68,7 +68,8 @@ export default function PartnerListPage() {
         label: 'Edit',
         icon: <EditIcon fontSize="small" />,
         permission: PERMISSIONS.UPDATE_PARTNER,
-        onClick: (row) => navigate(generatePath(ROUTES.PARTNER_EDIT, { id: String(row.id) })),
+        // After saving or going back, the form returns here instead of to the details page.
+        onClick: (row) => navigate(generatePath(ROUTES.PARTNER_EDIT, { id: String(row.id) }), { state: { from: ROUTES.PARTNERS } }),
       },
       {
         key: 'delete',

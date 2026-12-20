@@ -53,7 +53,11 @@ const theme = createTheme({
     // Small inputs: padding (not a fixed height) sets CONTROL_HEIGHT, so text, icons and labels stay vertically centred.
     MuiOutlinedInput: {
       styleOverrides: {
-        root: { borderRadius: CONTROL_RADIUS },
+        root: {
+          borderRadius: CONTROL_RADIUS,
+          // Fixed height (like the date-range filter), so dropdowns can't end up taller than text inputs.
+          '&.MuiInputBase-sizeSmall:not(.MuiInputBase-multiline)': { height: CONTROL_HEIGHT },
+        },
         inputSizeSmall: { paddingTop: INPUT_PADDING_Y, paddingBottom: INPUT_PADDING_Y, fontSize: 13 },
       },
     },

@@ -43,7 +43,7 @@ export function MultiSelectFilter({ label, icon, options, value, onChange }: Mul
         sx={filterButtonSx(!!anchor)}
       >
         {icon}
-        <Box component="span" sx={{ color: value.length ? 'text.primary' : undefined, whiteSpace: 'nowrap' }}>{summary}</Box>
+        <Box component="span" sx={{ color: value.length ? 'text.primary' : undefined, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{summary}</Box>
         <ChevronIcon sx={{ ml: 'auto' }} />
       </ButtonBase>
 

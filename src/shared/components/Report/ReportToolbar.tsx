@@ -74,12 +74,12 @@ export function ReportToolbar<T>(props: ReportToolbarProps<T>) {
         <Box>
           {props.title &&
             (props.isPageTitle ? (
-              <Typography variant="h5" component="h1" fontWeight={700} sx={{ fontSize: 18 }}>{props.title}</Typography>
+              <Typography variant="h5" component="h1" fontWeight={700} sx={{ fontSize: 16 }}>{props.title}</Typography>
             ) : (
-              <Typography variant="h6" component="h2" sx={{ fontSize: 15 }}>{props.title}</Typography>
+              <Typography variant="h6" component="h2" sx={{ fontSize: 14 }}>{props.title}</Typography>
             ))}
           {props.description && (
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25, fontSize: 12.5 }}>
               {props.description}
             </Typography>
           )}
