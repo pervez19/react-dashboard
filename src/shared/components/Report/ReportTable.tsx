@@ -205,6 +205,8 @@ export function ReportTable<T extends ReportRow>(props: ReportTableProps<T>) {
             '& th': { py: 1, color: 'text.secondary', fontWeight: 600, fontSize: 12.5, whiteSpace: 'nowrap' },
             // On the row, not the cells, so hidden headings (while rows are selected) keep the background.
             '& thead tr': { bgcolor: 'action.hover' },
+            // Line above the header, matching the one below it.
+            '& thead th': { borderTop: 1, borderTopColor: 'divider' },
           }}
         >
           <TableHead>

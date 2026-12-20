@@ -143,7 +143,7 @@ export function ReportFilters({ filters, applied, onApply, gutter }: ReportFilte
   };
 
   return (
-    <Box role="group" aria-label="Filters" sx={{ py: 1, px: gutter, borderBottom: 1, borderColor: 'divider' }}>
+    <Box role="group" aria-label="Filters" sx={{ py: 1, px: gutter }}>
       <Stack direction="row" useFlexGap flexWrap="wrap" sx={{ gap: 1 }} alignItems="center">
         {/* Date filters first; the rest keep their config order (sort is stable). */}
         {[...filters].sort((a, b) => Number(isDate(b)) - Number(isDate(a))).map(renderFilter)}
