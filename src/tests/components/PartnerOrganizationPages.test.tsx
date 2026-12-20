@@ -53,7 +53,9 @@ describe('Partner Organization pages', () => {
     cleanup = app.cleanup;
 
     expect(await screen.findByText('Acme Foundation', {}, SLOW)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'View' })).toBeInTheDocument();
+    // View runs on row click, so it has no button; Edit/Delete need permissions the user lacks.
+    expect(screen.queryByRole('button', { name: 'View' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Create partner' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
     // multi-tenant: the signed-in user's account is in the URL

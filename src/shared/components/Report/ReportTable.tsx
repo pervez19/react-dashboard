@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import {
   Alert,
   Box,
@@ -40,6 +40,8 @@ interface ReportTableProps<T extends ReportRow> {
 
   rowActions: RowAction<T>[];
   onRowAction: (action: RowAction<T>, row: T) => void;
+  /** Runs when a row is clicked (or Enter on a focused row). */
+  onRowClick?: (row: T) => void;
   bulkActions: BulkAction<T>[];
   onBulkAction: (action: BulkAction<T>) => void;
   /** Stretch to the parent's height; the empty / loading / error state is centred in the space. */
@@ -121,15 +123,20 @@ export function ReportTable<T extends ReportRow>(props: ReportTableProps<T>) {
           key={row.id}
           hover
           selected={selectedIds.includes(row.id)}
+          onClick={props.onRowClick && (() => props.onRowClick?.(row))}
+          onKeyDown={props.onRowClick && ((e: KeyboardEvent) => e.key === 'Enter' && e.target === e.currentTarget && props.onRowClick?.(row))}
+          tabIndex={props.onRowClick ? 0 : undefined}
           // Row actions appear on hover or keyboard focus; always shown on touch screens (no hover there).
           sx={{
+            cursor: props.onRowClick ? 'pointer' : undefined,
             '& .row-actions': { opacity: 0 },
             '&:hover .row-actions, &:focus-within .row-actions': { opacity: 1 },
             '@media (hover: none)': { '& .row-actions': { opacity: 1 } },
           }}
         >
           {selectable && (
-            <TableCell padding="checkbox">
+            // Ticking the box selects the row; it must not also open it.
+            <TableCell padding="checkbox" onClick={(e) => e.stopPropagation()}>
               <Checkbox
                 size="small"
                 checked={selectedIds.includes(row.id)}
@@ -147,7 +154,7 @@ export function ReportTable<T extends ReportRow>(props: ReportTableProps<T>) {
             </TableCell>
           ))}
           {rowActions.length > 0 && (
-            <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+            <TableCell align="right" sx={{ whiteSpace: 'nowrap' }} onClick={(e) => e.stopPropagation()}>
               <Stack className="row-actions" direction="row" spacing={0.5} justifyContent="flex-end">
                 {rowActions
                   .filter((action) => !action.hidden?.(row))

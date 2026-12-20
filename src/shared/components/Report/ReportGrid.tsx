@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Alert, Box, IconButton, ListItemIcon, Menu, MenuItem, Paper, Stack, Typography } from '@mui/material';
 import MoreIcon from '@mui/icons-material/MoreVert';
 import NoRecordsIcon from '@mui/icons-material/ContentPasteSearchOutlined';
@@ -18,6 +18,8 @@ interface ReportGridProps<T extends ReportRow> {
   emptyMessage?: string;
   rowActions: RowAction<T>[];
   onRowAction: (action: RowAction<T>, row: T) => void;
+  /** Runs when a card is clicked (or Enter on a focused card). */
+  onRowClick?: (row: T) => void;
   /** Stretch to the parent's height. */
   fill?: boolean;
   skeletonCount: number;
@@ -71,14 +73,28 @@ export function ReportGrid<T extends ReportRow>(props: ReportGridProps<T>) {
               aria-label="Actions"
               aria-haspopup="menu"
               sx={{ color: 'text.secondary', m: '-4px' }}
-              onClick={(e) => setMenu({ anchor: e.currentTarget, row })}
+              onClick={(e) => {
+                e.stopPropagation(); // open the menu, not the row
+                setMenu({ anchor: e.currentTarget, row });
+              }}
             >
               <MoreIcon fontSize="small" />
             </IconButton>
           );
-          if (props.renderCard) return <Box key={row.id}>{props.renderCard(row, menuButton)}</Box>;
+          const click = props.onRowClick && {
+            onClick: () => props.onRowClick?.(row),
+            onKeyDown: (e: KeyboardEvent) => e.key === 'Enter' && e.target === e.currentTarget && props.onRowClick?.(row),
+            tabIndex: 0,
+            sx: { cursor: 'pointer' },
+          };
+          if (props.renderCard) return <Box key={row.id} {...click}>{props.renderCard(row, menuButton)}</Box>;
           return (
-            <Paper key={row.id} variant="outlined" sx={{ p: 1.5, '&:hover': { borderColor: 'primary.main' } }}>
+            <Paper
+              key={row.id}
+              variant="outlined"
+              {...click}
+              sx={{ p: 1.5, cursor: click ? 'pointer' : undefined, '&:hover': { borderColor: 'primary.main' } }}
+            >
               <Stack direction="row" alignItems="flex-start" spacing={1} sx={{ mb: 1 }}>
                 <Typography component="div" sx={{ flex: 1, fontWeight: 600, fontSize: 14, minWidth: 0, overflowWrap: 'anywhere' }}>
                   {titleColumn ? renderCell(titleColumn, row) : row.id}

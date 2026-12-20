@@ -97,16 +97,25 @@ describe('Report', () => {
       ...baseConfig(fakeFetch()),
       headerActions: [{ key: 'create', label: 'Create partner', permission: 'create-partner', onClick: jest.fn() }],
       rowActions: [
-        { key: 'view', label: 'View', permission: 'read-partners', onClick: jest.fn() },
+        { key: 'edit', label: 'Edit', permission: 'read-partners', onClick: jest.fn() },
         { key: 'delete', label: 'Delete', permission: 'delete-partner', onClick: jest.fn() },
       ],
     };
     renderReport(config, ['read-partners']);
     await screen.findByText('Acme Foundation');
 
-    expect(screen.getAllByRole('button', { name: 'View' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Edit' })).toHaveLength(2);
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Create partner' })).not.toBeInTheDocument();
+  });
+
+  it('runs the view action when a row is clicked, and shows no View button', async () => {
+    const onView = jest.fn();
+    renderReport({ ...baseConfig(fakeFetch()), rowActions: [{ key: 'view', label: 'View', onClick: onView }] }, []);
+    await userEvent.click(await screen.findByText('Acme Foundation'));
+
+    expect(onView).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: 'View' })).not.toBeInTheDocument();
   });
 
   it('asks for confirmation, runs the action, then reloads the page', async () => {

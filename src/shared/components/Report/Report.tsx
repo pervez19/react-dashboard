@@ -40,7 +40,16 @@ export function Report<T extends ReportRow>({ config }: { config: ReportConfig<T
 
   const allowed = (permission?: string) => !permission || hasPermission(permission);
   const headerActions = (config.headerActions ?? []).filter((a) => allowed(a.permission));
-  const rowActions = (config.rowActions ?? []).filter((a) => allowed(a.permission));
+  const allRowActions = (config.rowActions ?? []).filter((a) => allowed(a.permission));
+  // Clicking a row runs this action (default "view"), so it needs no button.
+  const rowClickKey = config.rowClick === false ? undefined : (config.rowClick ?? 'view');
+  const rowClickAction = allRowActions.find((a) => a.key === rowClickKey);
+  const rowActions = allRowActions.filter((a) => a !== rowClickAction);
+  const onRowClick = rowClickAction
+    ? (row: T) => {
+        if (!rowClickAction.hidden?.(row)) ask(rowClickAction.confirm, () => rowClickAction.onClick(row));
+      }
+    : undefined;
   const bulkActions = (config.bulkActions ?? []).filter((a) => allowed(a.permission));
 
   const visibleColumns = config.columns.filter((c) => !hiddenKeys.includes(c.key));
@@ -143,6 +152,7 @@ export function Report<T extends ReportRow>({ config }: { config: ReportConfig<T
             emptyMessage={config.emptyMessage}
             rowActions={rowActions}
             onRowAction={(action, row) => ask(action.confirm, () => action.onClick(row))}
+            onRowClick={onRowClick}
             fill={!!config.fullPage}
             skeletonCount={report.paginate ? report.size : 10}
             gutter={gutter}
@@ -163,6 +173,7 @@ export function Report<T extends ReportRow>({ config }: { config: ReportConfig<T
             onSelectionChange={setSelectedIds}
             rowActions={rowActions}
             onRowAction={(action, row) => ask(action.confirm, () => action.onClick(row))}
+            onRowClick={onRowClick}
             bulkActions={bulkActions}
             onBulkAction={(action) => {
               const rows = report.rows.filter((row) => selectedIds.includes(row.id));

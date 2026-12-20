@@ -124,6 +124,11 @@ export interface ReportConfig<T extends ReportRow> {
 
   headerActions?: HeaderAction[];
   rowActions?: RowAction<T>[];
+  /**
+   * Key of the row action that runs when a row (or grid card) is clicked; that action gets no button of its own.
+   * Default 'view'. `false`: rows are not clickable and every action keeps its button.
+   */
+  rowClick?: string | false;
   bulkActions?: BulkAction<T>[];
 
   /** Show checkboxes. Default: on when there are bulk actions. */
