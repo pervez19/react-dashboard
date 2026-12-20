@@ -29,11 +29,19 @@ interface ReportGridProps<T extends ReportRow> {
   gutter: number | { xs: number; md: number };
 }
 
-/** Grid view of a Report: one card per row. First column is the card title; row actions sit in a ⋮ menu. */
+/**
+ * Grid view of a Report: one card per row, row actions in a ⋮ menu.
+ * Card: first column as title, the next text column as a grey subtitle, badge columns in one row,
+ * then up to 3 more fields as quiet "label value" lines.
+ */
 export function ReportGrid<T extends ReportRow>(props: ReportGridProps<T>) {
   const { columns, rows, rowActions } = props;
   const [menu, setMenu] = useState<{ anchor: HTMLElement; row: T } | null>(null);
-  const [titleColumn, ...detailColumns] = columns;
+  const [titleColumn, ...otherColumns] = columns;
+  const badgeColumns = otherColumns.filter((c) => c.type === 'badge');
+  const [subtitleColumn, ...fieldColumns] = otherColumns.filter((c) => c.type !== 'badge');
+  // shortcut: at most 3 fields keep the card calm; pages wanting more pass gridView.renderCard.
+  const detailColumns = fieldColumns.slice(0, 3);
 
   const box = { p: 2, px: props.gutter, ...(props.fill ? { flex: 1 } : {}) };
 
@@ -61,10 +69,10 @@ export function ReportGrid<T extends ReportRow>(props: ReportGridProps<T>) {
   const cards =
     rows.length === 0
       ? Array.from({ length: props.skeletonCount }, (_, i) => (
-          <Paper key={i} variant="outlined" sx={{ p: 1.5 }} aria-hidden>
+          <Paper key={i} variant="outlined" sx={{ p: 2 }} aria-hidden>
             <Skeleton variant="text" height={22} width="60%" />
-            <Skeleton variant="text" height={18} width="90%" />
-            <Skeleton variant="text" height={18} width="80%" />
+            <Skeleton variant="text" height={18} width="35%" />
+            <Skeleton variant="text" height={40} width="100%" sx={{ mt: 1.5 }} />
           </Paper>
         ))
       : rows.map((row) => {
@@ -94,26 +102,49 @@ export function ReportGrid<T extends ReportRow>(props: ReportGridProps<T>) {
               key={row.id}
               variant="outlined"
               {...click}
-              sx={{ p: 1.5, cursor: click ? 'pointer' : undefined, '&:hover': { borderColor: 'primary.main' } }}
+              sx={{
+                p: 2,
+                display: 'flex',
+                flexDirection: 'column',
+                cursor: click ? 'pointer' : undefined,
+                transition: 'border-color 150ms, box-shadow 150ms',
+                '&:hover': { borderColor: 'primary.main', boxShadow: '0 2px 10px rgba(16, 26, 54, 0.06)' },
+              }}
             >
-              <Stack direction="row" alignItems="flex-start" spacing={1} sx={{ mb: 1 }}>
-                <Typography component="div" sx={{ flex: 1, fontWeight: 600, fontSize: 14, minWidth: 0, overflowWrap: 'anywhere' }}>
-                  {titleColumn ? renderCell(titleColumn, row) : row.id}
-                </Typography>
+              <Stack direction="row" alignItems="flex-start" spacing={1}>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography component="div" noWrap sx={{ fontWeight: 600, fontSize: 14 }}>
+                    {titleColumn ? renderCell(titleColumn, row) : row.id}
+                  </Typography>
+                  {subtitleColumn && (
+                    <Typography component="div" noWrap sx={{ fontSize: 12.5, color: 'text.secondary', mt: 0.25 }}>
+                      {renderCell(subtitleColumn, row)}
+                    </Typography>
+                  )}
+                </Box>
                 {menuButton}
               </Stack>
-              <Stack spacing={0.75}>
-                {detailColumns.map((column) => (
-                  <Stack key={column.key} direction="row" spacing={1} justifyContent="space-between" alignItems="center">
-                    <Typography variant="body2" color="text.secondary" sx={{ fontSize: 12.5, whiteSpace: 'nowrap' }}>
-                      {column.title}
-                    </Typography>
-                    <Box sx={{ fontSize: 13, textAlign: 'right', minWidth: 0, overflowWrap: 'anywhere' }}>
-                      {renderCell(column, row)}
-                    </Box>
-                  </Stack>
-                ))}
-              </Stack>
+
+              {badgeColumns.length > 0 && (
+                <Stack direction="row" flexWrap="wrap" useFlexGap spacing={0.75} sx={{ mt: 1.5 }}>
+                  {badgeColumns.map((column) => <Box key={column.key}>{renderCell(column, row)}</Box>)}
+                </Stack>
+              )}
+
+              {/* Pushes the fields to the bottom, so they line up across cards of different heights. */}
+              <Box sx={{ flex: 1 }} />
+              {detailColumns.length > 0 && (
+                <Stack spacing={0.5} sx={{ mt: 2 }}>
+                  {detailColumns.map((column) => (
+                    <Stack key={column.key} direction="row" spacing={1} sx={{ fontSize: 12.5, minWidth: 0 }}>
+                      <Box component="span" sx={{ color: 'text.disabled', flexShrink: 0 }}>{column.title}</Box>
+                      <Box component="span" sx={{ color: 'text.secondary', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {renderCell(column, row)}
+                      </Box>
+                    </Stack>
+                  ))}
+                </Stack>
+              )}
             </Paper>
           );
         });
@@ -122,7 +153,7 @@ export function ReportGrid<T extends ReportRow>(props: ReportGridProps<T>) {
     <Box sx={box}>
       <Box
         aria-busy={rows.length === 0 && props.loading}
-        sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' }}
+        sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))' }}
       >
         {cards}
       </Box>
