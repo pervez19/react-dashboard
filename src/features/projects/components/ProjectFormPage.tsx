@@ -13,6 +13,7 @@ import { notificationService } from '../../../core/services/notificationService'
 import { normalizeApiError } from '../../../core/interceptors/errorInterceptor';
 import { saveErrorMessage, textOrNull } from '../../../core/utils/formErrorUtils';
 import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
+import { SOFT_BUTTON_TYPE } from '../../../core/constants/themeConstants';
 import { ROUTES } from '../../../core/constants/appConstants';
 import { useAuth } from '../../../shared/hooks/useAuth';
 import { projectService } from '../services/projectService';
@@ -178,7 +179,7 @@ function ProjectForm({ project, onReload }: { project?: Project; onReload?: () =
         </Grid>
 
         <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ mt: 3 }}>
-          <Button kind={ButtonType.TEXT} onClick={() => navigate(-1)} disabled={saving}>Cancel</Button>
+          <Button kind={SOFT_BUTTON_TYPE} onClick={() => navigate(-1)} disabled={saving}>Cancel</Button>
           <Button type="submit" loading={saving}>{project ? 'Save changes' : 'Create project'}</Button>
         </Stack>
       </Paper>

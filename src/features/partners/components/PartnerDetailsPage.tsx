@@ -1,11 +1,14 @@
 import { useCallback, useState } from 'react';
-import { PencilSimple as EditIcon, Trash as DeleteIcon } from '@phosphor-icons/react';
+import {
+  Buildings, Envelope, Flag, Globe, MapPin, PencilSimple as EditIcon, Phone, Pulse, TextAlignLeft, Trash as DeleteIcon, User,
+} from '@phosphor-icons/react';
 import { Link as RouterLink, generatePath, useNavigate, useParams } from 'react-router-dom';
-import { Alert, Divider, Link, Paper, Stack, Typography } from '@mui/material';
+import { Alert, Link, Paper, Stack } from '@mui/material';
 import { Button } from '../../../shared/components/Button/Button';
 import { ContentSkeleton } from '../../../core/components/Skeleton/Skeleton';
 import { PageHeader } from '../../../shared/components/PageHeader/PageHeader';
 import { DetailList } from '../../../shared/components/DetailList/DetailList';
+import { RecordInfo } from '../../../shared/components/DetailList/RecordInfo';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog/ConfirmDialog';
 import { BADGE_COLORS, humanize } from '../../../shared/components/Report';
 import { useApi } from '../../../shared/hooks/useApi';
@@ -13,12 +16,10 @@ import { useAuth } from '../../../shared/hooks/useAuth';
 import { notificationService } from '../../../core/services/notificationService';
 import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
 import { PERMISSIONS } from '../../../core/constants/permissions';
-import { ROUTES } from '../../../core/constants/appConstants';
+import { FULL_BLEED, ROUTES } from '../../../core/constants/appConstants';
 import { AssignmentReport } from '../../partner-projects/components/AssignmentReport';
 import { partnerService } from '../services/partnerService';
 import { StatusBadge } from '../../../shared/components/StatusBadge/StatusBadge';
-
-const dateTime = (epochMs: number) => new Date(epochMs).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
 export default function PartnerDetailsPage() {
   const { id = '' } = useParams();
@@ -45,7 +46,9 @@ export default function PartnerDetailsPage() {
   };
 
   return (
-    <Stack spacing={2}>
+    // Fills the page height, so the table at the bottom reaches the bottom of the screen.
+    // useFlexGap: spacing by gap, not margins, so the full-width sections keep their negative side margins.
+    <Stack spacing={2} useFlexGap sx={{ flex: 1 }}>
       <PageHeader
         title={partner.organizationName}
         subtitle={partner.organizationCode}
@@ -68,31 +71,27 @@ export default function PartnerDetailsPage() {
         }
       />
 
-      <Paper variant="outlined" sx={{ p: 2 }}>
+      <Paper variant="outlined" sx={{ ...FULL_BLEED, py: 1.25 }}>
         <DetailList
           items={[
-            { label: 'Status', value: <StatusBadge label={humanize(partner.status)} color={BADGE_COLORS[partner.status]} /> },
-            { label: 'Organization type', value: humanize(partner.organizationType) },
-            { label: 'Contact person', value: partner.contactPerson },
-            { label: 'Email', value: partner.email && <Link href={`mailto:${partner.email}`}>{partner.email}</Link> },
-            { label: 'Phone', value: partner.phone },
+            { label: 'Status', icon: <Pulse />, value: <StatusBadge label={humanize(partner.status)} color={BADGE_COLORS[partner.status]} /> },
+            { label: 'Organization type', icon: <Buildings />, value: humanize(partner.organizationType) },
+            { label: 'Contact person', icon: <User />, value: partner.contactPerson },
+            { label: 'Email', icon: <Envelope />, value: partner.email && <Link href={`mailto:${partner.email}`}>{partner.email}</Link> },
+            { label: 'Phone', icon: <Phone />, value: partner.phone },
             {
               label: 'Website',
+              icon: <Globe />,
               value: partner.website && /^https?:\/\//i.test(partner.website)
                 ? <Link href={partner.website} target="_blank" rel="noopener noreferrer">{partner.website}</Link>
                 : partner.website, // only http(s) links are clickable (no javascript: URLs)
             },
-            { label: 'Address', value: partner.address },
-            { label: 'Country', value: partner.country },
-            { label: 'Description', value: partner.description, wide: true },
+            { label: 'Address', icon: <MapPin />, value: partner.address },
+            { label: 'Country', icon: <Flag />, value: partner.country },
+            { label: 'Description', icon: <TextAlignLeft />, value: partner.description, wide: true },
           ]}
         />
-        <Divider sx={{ my: 1.5 }} />
-        <Typography variant="caption" color="text.secondary" component="p">
-          Created {dateTime(partner.createdAt)} by {partner.createdBy ?? 'unknown'}
-          {' · '}
-          Last updated {dateTime(partner.updatedAt)} by {partner.updatedBy ?? 'unknown'}
-        </Typography>
+        <RecordInfo createdAt={partner.createdAt} createdBy={partner.createdBy} updatedAt={partner.updatedAt} updatedBy={partner.updatedBy} />
       </Paper>
 
       {hasPermission(PERMISSIONS.READ_PARTNER_PROJECTS) && (

@@ -7,7 +7,7 @@ import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
 import { EmptyState } from '../EmptyState/EmptyState';
 import { Skeleton } from '../../../core/components/Skeleton/Skeleton';
 import { renderCell } from './ReportTable';
-import { isControlClick } from './reportUtils';
+import { gridMenuSx, isControlClick } from './reportUtils';
 import type { GridCardRenderer, ReportColumn, ReportRow, RowAction } from './reportTypes';
 
 interface ReportGridProps<T extends ReportRow> {
@@ -81,7 +81,7 @@ export function ReportGrid<T extends ReportRow>(props: ReportGridProps<T>) {
             <IconButton
               aria-label="Actions"
               aria-haspopup="menu"
-              sx={{ color: 'text.secondary', m: '-4px' }}
+              sx={gridMenuSx}
               onClick={(e) => {
                 e.stopPropagation(); // open the menu, not the row
                 setMenu({ anchor: e.currentTarget, row });

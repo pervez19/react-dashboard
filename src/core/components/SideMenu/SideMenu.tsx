@@ -10,26 +10,22 @@ import { useTheme } from '../../../shared/hooks/useTheme';
 import { TooltipPopup } from '../TooltipPopup/TooltipPopup';
 import { getInitials } from '../../utils/commonUtils';
 import { APP_NAME, ROUTES } from '../../constants/appConstants';
+import { SIDE_MENU_COLORS as C } from '../../constants/themeConstants';
 import type { NavItem } from '../../../shared/types/sharedTypes';
 
 /** The page content is offset by this much. */
 export const SIDE_MENU_WIDTH = 52;
 
-// The rail is near-black in both light and dark mode, so its colours are fixed rather than taken from the theme.
-// Soft contrast on purpose: pure white on pure black is tiring to look at.
-const RAIL = '#141414';
-const TEXT = '#c8c8c8';
-const HOVER = 'rgba(255, 255, 255, 0.08)';
-const ACTIVE = '#3a3a3a';
+// All colours come from SIDE_MENU_COLORS (themeConstants).
 
 const iconButtonSx = {
   width: 36,
   height: 36,
   borderRadius: '4px',
-  color: TEXT,
+  color: C.icon,
   '& svg': { fontSize: 20 },
-  '&:hover': { bgcolor: HOVER, color: '#fff' },
-  '&.active': { bgcolor: ACTIVE, color: '#fff' },
+  '&:hover': { bgcolor: C.hover, color: C.iconActive },
+  '&.active': { bgcolor: C.active, color: C.iconActive },
 } as const;
 
 /** The name shows in a tooltip to the right of the rail (also on keyboard focus). */
@@ -60,11 +56,11 @@ export function SideMenu({ items }: { items: readonly NavItem[] }) {
         width: SIDE_MENU_WIDTH,
         py: 1.5,
         overflowY: 'auto',
-        bgcolor: RAIL,
+        bgcolor: C.background,
       })}
     >
       <RailTooltip name={APP_NAME}>
-        <ButtonBase component={RouterLink} to={ROUTES.DASHBOARD} aria-label={APP_NAME} sx={{ ...iconButtonSx, color: '#fff', mb: 1.5, '& svg': { fontSize: 24 } }}>
+        <ButtonBase component={RouterLink} to={ROUTES.DASHBOARD} aria-label={APP_NAME} sx={{ ...iconButtonSx, color: C.iconActive, mb: 1.5, '& svg': { fontSize: 24 } }}>
           <BrandIcon />
         </ButtonBase>
       </RailTooltip>
@@ -79,9 +75,9 @@ export function SideMenu({ items }: { items: readonly NavItem[] }) {
         ))}
       </Stack>
 
-      <Box sx={{ width: 28, mb: 1.5, borderTop: '1px solid rgba(255, 255, 255, 0.12)' }} />
+      <Box sx={{ width: 28, mb: 1.5, borderTop: `1px solid ${C.divider}` }} />
 
-      {/* Vertical sun / moon pill: sun on top, moon below; the blue knob slides behind the active mode. */}
+      {/* Vertical sun / moon pill: sun on top, moon below; the knob slides behind the active mode. */}
       <RailTooltip name={dark ? 'Switch to light mode' : 'Switch to dark mode'}>
         <ButtonBase
           role="switch"
@@ -97,16 +93,16 @@ export function SideMenu({ items }: { items: readonly NavItem[] }) {
             borderRadius: 12,
             flexDirection: 'column',
             justifyContent: 'space-between',
-            bgcolor: 'rgba(255, 255, 255, 0.12)',
-            '& svg': { position: 'relative', fontSize: 13, color: TEXT, transition: 'color 150ms' },
-            [`& svg:nth-of-type(${dark ? 2 : 1})`]: { color: '#fff' },
+            bgcolor: C.toggleTrack,
+            '& svg': { position: 'relative', fontSize: 13, color: C.icon, transition: 'color 150ms' },
+            [`& svg:nth-of-type(${dark ? 2 : 1})`]: { color: C.iconActive },
           }}
         >
           <Box
             aria-hidden
             sx={{
               position: 'absolute', left: 2, top: dark ? 24 : 2, width: 20, height: 20,
-              borderRadius: '50%', bgcolor: '#5a5a5a', transition: 'top 150ms ease',
+              borderRadius: '50%', bgcolor: C.toggleKnob, transition: 'top 150ms ease',
             }}
           />
           <LightModeIcon />
@@ -123,7 +119,7 @@ export function SideMenu({ items }: { items: readonly NavItem[] }) {
             aria-expanded={!!profileMenu}
             sx={{ borderRadius: '50%' }}
           >
-            <Avatar sx={{ width: 30, height: 30, bgcolor: ACTIVE, color: '#fff', fontSize: 12, fontWeight: 600 }}>
+            <Avatar sx={{ width: 30, height: 30, bgcolor: C.active, color: C.iconActive, fontSize: 12, fontWeight: 600 }}>
               {getInitials(user.name)}
             </Avatar>
           </ButtonBase>

@@ -7,7 +7,7 @@ import { humanize } from '../../../shared/components/Report';
 import { notificationService } from '../../../core/services/notificationService';
 import { normalizeApiError } from '../../../core/interceptors/errorInterceptor';
 import { saveErrorMessage, textOrNull } from '../../../core/utils/formErrorUtils';
-import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
+import { SOFT_BUTTON_TYPE } from '../../../core/constants/themeConstants';
 import type { FieldErrors } from '../../../shared/types/sharedTypes';
 import { useAuth } from '../../../shared/hooks/useAuth';
 import { partnerService } from '../../partners/services/partnerService';
@@ -111,7 +111,7 @@ export function AssignmentDialog({ assignment, partner: fixedPartner, project: f
       onClose={() => !saving && onClose()}
       actions={
         <>
-          <Button kind={ButtonType.TEXT} onClick={onClose} disabled={saving}>Cancel</Button>
+          <Button kind={SOFT_BUTTON_TYPE} onClick={onClose} disabled={saving}>Cancel</Button>
           <Button type="submit" form="assignment-form" loading={saving}>{editing ? 'Save changes' : 'Assign'}</Button>
         </>
       }

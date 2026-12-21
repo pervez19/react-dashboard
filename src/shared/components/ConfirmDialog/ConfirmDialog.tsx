@@ -2,6 +2,7 @@ import { Typography } from '@mui/material';
 import { Modal } from '../Modal/Modal';
 import { Button } from '../Button/Button';
 import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
+import { SOFT_BUTTON_TYPE } from '../../../core/constants/themeConstants';
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -26,7 +27,7 @@ export function ConfirmDialog({
       maxWidth="xs"
       actions={
         <>
-          <Button kind={ButtonType.TEXT} onClick={onCancel} disabled={loading}>Cancel</Button>
+          <Button kind={SOFT_BUTTON_TYPE} onClick={onCancel} disabled={loading}>Cancel</Button>
           <Button kind={ButtonType.DANGER} loading={loading} onClick={onConfirm}>{confirmLabel}</Button>
         </>
       }

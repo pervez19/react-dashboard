@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Box, Collapse, LinearProgress, MenuItem, Pagination, Paper, Stack, TextField, Typography, type SxProps, type Theme } from '@mui/material';
-import { PAGE_PADDING } from '../../../core/constants/appConstants';
+import { FULL_BLEED, PAGE_PADDING } from '../../../core/constants/appConstants';
 import { useAuth } from '../../hooks/useAuth';
 import { ConfirmDialog } from '../ConfirmDialog/ConfirmDialog';
 import { ReportToolbar } from './ReportToolbar';
@@ -86,14 +86,14 @@ export function Report<T extends ReportRow>({ config }: { config: ReportConfig<T
   const exportCsv = () =>
     downloadCsv(String(config.exportFileName || config.title || 'export'), toCsv(visibleColumns, report.rows));
 
-  // Full page: no card. The table runs edge to edge and to the bottom of the screen (cancelling the page padding),
-  // so an empty table fills the page. Inside a details page it stays a bordered card.
-  const fill = config.fullPage ? { flex: 1, display: 'flex', flexDirection: 'column' } : undefined;
+  // The table always runs edge to edge (cancelling the page padding) and down to the bottom of the screen,
+  // whether it has rows or not: on a list page, and as the last section of a details page.
+  const fill = { flex: 1, display: 'flex', flexDirection: 'column' };
   const { x, y } = PAGE_PADDING;
   const tableBox: SxProps<Theme> = config.fullPage
-    ? { ...fill, mx: { xs: -x.xs, md: -x.md }, mb: { xs: -y.xs, md: -y.md }, border: 0, borderRadius: 0 }
-    : { overflow: 'hidden' };
-  const gutter = config.fullPage ? x : 2;
+    ? { ...fill, mx: FULL_BLEED.mx, mb: { xs: -y.xs, md: -y.md }, border: 0, borderRadius: 0 }
+    : { ...fill, overflow: 'hidden', mx: FULL_BLEED.mx, mb: { xs: -y.xs, md: -y.md }, borderLeft: 0, borderRight: 0, borderBottom: 0, borderRadius: 0 };
+  const gutter = x;
 
   const from = report.total === 0 ? 0 : report.page * report.size + 1;
   const to = Math.min((report.page + 1) * report.size, report.total);
@@ -153,7 +153,7 @@ export function Report<T extends ReportRow>({ config }: { config: ReportConfig<T
             rowActions={rowActions}
             onRowAction={(action, row) => ask(action.confirm, () => action.onClick(row))}
             onRowClick={onRowClick}
-            fill={!!config.fullPage}
+            fill
             skeletonCount={report.paginate ? report.size : 10}
             gutter={gutter}
             renderCard={config.gridView ? config.gridView.renderCard : undefined}
@@ -179,7 +179,7 @@ export function Report<T extends ReportRow>({ config }: { config: ReportConfig<T
               const rows = report.rows.filter((row) => selectedIds.includes(row.id));
               ask(action.confirm, () => action.onClick(rows));
             }}
-            fill={!!config.fullPage}
+            fill
             skeletonRowCount={report.paginate ? report.size : 10}
             gutter={gutter}
           />

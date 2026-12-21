@@ -16,10 +16,11 @@ import {
 import NoRecordsIcon from '@mui/icons-material/ContentPasteSearchOutlined';
 import { Button } from '../Button/Button';
 import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
+import { SOFT_BUTTON_TYPE } from '../../../core/constants/themeConstants';
 import { EmptyState } from '../EmptyState/EmptyState';
 import { Skeleton } from '../../../core/components/Skeleton/Skeleton';
 import { TooltipPopup } from '../../../core/components/TooltipPopup/TooltipPopup';
-import { BADGE_COLORS, formatValue, isControlClick, readValue } from './reportUtils';
+import { BADGE_COLORS, dangerHoverSx, formatValue, isControlClick, readValue, rowIconSx } from './reportUtils';
 import type { BulkAction, ReportColumn, ReportRow, ReportSort, RowAction } from './reportTypes';
 import { StatusBadge } from '../StatusBadge/StatusBadge';
 
@@ -168,7 +169,7 @@ export function ReportTable<T extends ReportRow>(props: ReportTableProps<T>) {
                         <IconButton
                           size="small"
                           aria-label={action.label}
-                          sx={{ color: 'text.secondary' }}
+                          sx={{ ...rowIconSx, ...(action.color === 'error' && dangerHoverSx) }}
                           onClick={() => props.onRowAction(action, row)}
                         >
                           {action.icon}
@@ -177,7 +178,7 @@ export function ReportTable<T extends ReportRow>(props: ReportTableProps<T>) {
                     ) : (
                       <Button
                         key={action.key}
-                        kind={ButtonType.TEXT}
+                        kind={SOFT_BUTTON_TYPE}
                         size="small"
                         color={action.color ?? 'primary'}
                         onClick={() => props.onRowAction(action, row)}

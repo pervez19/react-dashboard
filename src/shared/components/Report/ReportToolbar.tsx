@@ -13,14 +13,12 @@ import GridViewIcon from '@mui/icons-material/GridViewOutlined';
 import { Button } from '../Button/Button';
 import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
 import { TooltipPopup } from '../../../core/components/TooltipPopup/TooltipPopup';
-import { CONTROL_HEIGHT } from '../../../core/constants/themeConstants';
+import { CONTROL_HEIGHT, GLOSSY_TEXT } from '../../../core/constants/themeConstants';
+import { iconToolSx } from './reportUtils';
 import type { HeaderAction, ReportColumn } from './reportTypes';
 
 /** Square, outlined icon buttons next to the search box. */
-const toolSx = {
-  width: CONTROL_HEIGHT, height: CONTROL_HEIGHT, border: 1, borderColor: 'divider', bgcolor: 'background.paper', color: 'text.secondary',
-  '&:hover': { bgcolor: 'background.paper', color: 'primary.main', borderColor: 'primary.main' },
-} as const;
+const toolSx = { ...iconToolSx, width: CONTROL_HEIGHT, height: CONTROL_HEIGHT } as const;
 /** The chosen view button: primary border and icon. */
 const toolActiveSx = { ...toolSx, color: 'primary.main', borderColor: 'primary.main' } as const;
 
@@ -74,9 +72,9 @@ export function ReportToolbar<T>(props: ReportToolbarProps<T>) {
         <Box>
           {props.title &&
             (props.isPageTitle ? (
-              <Typography variant="h5" component="h1" fontWeight={700} sx={{ fontSize: 16 }}>{props.title}</Typography>
+              <Typography variant="h5" component="h1" fontWeight={700} sx={{ ...GLOSSY_TEXT, fontSize: 16 }}>{props.title}</Typography>
             ) : (
-              <Typography variant="h6" component="h2" sx={{ fontSize: 14 }}>{props.title}</Typography>
+              <Typography variant="h6" component="h2" sx={{ ...GLOSSY_TEXT, fontSize: 14 }}>{props.title}</Typography>
             ))}
           {props.description && (
             <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25, fontSize: 12.5 }}>

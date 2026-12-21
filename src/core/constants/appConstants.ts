@@ -22,6 +22,18 @@ export const ROUTES = {
 /** Padding of the page area (theme spacing units). Full-page reports cancel it so the table runs edge to edge. */
 export const PAGE_PADDING = { x: { xs: 1.5, md: 2 }, y: { xs: 1.5, md: 2 } } as const;
 
+/**
+ * Full width box: cancels the page's side padding so it runs edge to edge (list tables, details-page sections),
+ * with no side borders or rounded corners. Inner padding keeps its content lined up with the page title.
+ */
+export const FULL_BLEED = {
+  mx: { xs: -PAGE_PADDING.x.xs, md: -PAGE_PADDING.x.md },
+  px: PAGE_PADDING.x,
+  borderLeft: 0,
+  borderRight: 0,
+  borderRadius: 0,
+} as const;
+
 /** Where users land after login when they weren't sent to login from a protected page. */
 export const DEFAULT_AUTHENTICATED_ROUTE = ROUTES.DASHBOARD;
 

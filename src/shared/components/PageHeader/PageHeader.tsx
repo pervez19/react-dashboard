@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { Link as RouterLink } from 'react-router-dom';
-import { Link, Stack, Typography } from '@mui/material';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { Stack, Typography } from '@mui/material';
+import { BackButton } from '../BackButton/BackButton';
+import { GLOSSY_TEXT } from '../../../core/constants/themeConstants';
 
 interface PageHeaderProps {
   title: string;
@@ -13,21 +13,26 @@ interface PageHeaderProps {
   actions?: ReactNode;
 }
 
-/** Page title (the page's h1) with an optional back link and action buttons. */
+/**
+ * Page title (the page's h1) with an optional back link and action buttons.
+ * With a back link, the actions sit up on its row (top right); otherwise beside the title.
+ */
 export function PageHeader({ title, subtitle, backTo, backLabel = 'Back', actions }: PageHeaderProps) {
+  const actionButtons = actions && <Stack direction="row" spacing={1}>{actions}</Stack>;
   return (
     <Stack spacing={1}>
       {backTo && (
-        <Link component={RouterLink} to={backTo} underline="hover" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, width: 'fit-content' }}>
-          <ArrowBackIcon fontSize="small" aria-hidden /> {backLabel}
-        </Link>
+        <Stack direction="row" spacing={2} justifyContent="space-between" alignItems="center">
+          <BackButton to={backTo} label={backLabel} />
+          {actionButtons}
+        </Stack>
       )}
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} justifyContent="space-between" alignItems={{ sm: 'center' }}>
         <div>
-          <Typography variant="h5" component="h1" fontWeight={700} sx={{ fontSize: 18 }}>{title}</Typography>
+          <Typography variant="h5" component="h1" fontWeight={700} sx={{ ...GLOSSY_TEXT, fontSize: 18 }}>{title}</Typography>
           {subtitle && <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>{subtitle}</Typography>}
         </div>
-        {actions && <Stack direction="row" spacing={1}>{actions}</Stack>}
+        {!backTo && actionButtons}
       </Stack>
     </Stack>
   );

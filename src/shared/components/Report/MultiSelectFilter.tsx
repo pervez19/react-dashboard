@@ -4,6 +4,7 @@ import ChevronIcon from '@mui/icons-material/KeyboardArrowDown';
 import SearchIcon from '@mui/icons-material/SearchOutlined';
 import { Button } from '../Button/Button';
 import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
+import { INPUT_GRADIENT, INPUT_SHADOW, PRESS_TRANSLATE, SOFT_PRESSED_SHADOW } from '../../../core/constants/themeConstants';
 import { filterButtonSx } from './reportUtils';
 import type { FilterOption } from './reportTypes';
 
@@ -15,8 +16,13 @@ interface MultiSelectFilterProps {
   onChange: (value: string[]) => void;
 }
 
-/** Grey, full-width buttons under the search box. */
-const panelButtonSx = { flex: 1, bgcolor: 'action.hover', color: 'text.secondary', '&:hover': { bgcolor: 'action.selected' } };
+/** Grey, full-width buttons under the search box (glossy like the inputs when the glossy theme is on). */
+const panelButtonSx = {
+  flex: 1, bgcolor: 'action.hover', color: 'text.secondary',
+  backgroundImage: INPUT_GRADIENT, boxShadow: INPUT_SHADOW,
+  '&:hover': { bgcolor: 'action.selected', color: 'text.primary' },
+  '&:active': { translate: PRESS_TRANSLATE, boxShadow: SOFT_PRESSED_SHADOW },
+};
 
 /** Button showing the picked options; opens a panel with search, Clear / Select all and a checkbox list. */
 export function MultiSelectFilter({ label, icon, options, value, onChange }: MultiSelectFilterProps) {

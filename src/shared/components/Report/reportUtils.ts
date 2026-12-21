@@ -1,4 +1,4 @@
-import { CONTROL_HEIGHT, CONTROL_RADIUS } from '../../../core/constants/themeConstants';
+import { CONTROL_HEIGHT, CONTROL_RADIUS, INPUT_GRADIENT, INPUT_SHADOW, PRESS_TRANSLATE, SOFT_PRESSED_SHADOW, USE_GLOSSY_THEME } from '../../../core/constants/themeConstants';
 import type { ChipProps } from '@mui/material';
 import type { Page } from '../../types/sharedTypes';
 import type { FilterValues, ReportColumn, ReportParams, ReportSort } from './reportTypes';
@@ -148,7 +148,11 @@ export const filterButtonSx = (open: boolean) => ({
   color: 'text.secondary',
   width: { xs: '100%', sm: 'auto' },
   justifyContent: 'flex-start',
+  // Same raised look as the inputs; open shows a purple border.
+  backgroundImage: INPUT_GRADIENT,
+  boxShadow: INPUT_SHADOW,
   '&:hover': { borderColor: 'text.primary' },
+  '&:active': { translate: PRESS_TRANSLATE, boxShadow: SOFT_PRESSED_SHADOW },
   '& svg': { fontSize: 18 },
 });
 
@@ -158,3 +162,21 @@ export const filterButtonSx = (open: boolean) => ({
  */
 export const isControlClick = (target: EventTarget) =>
   target instanceof Element && !!target.closest('button, a, input, select, textarea, label, [role="button"], [role="switch"]');
+
+/** Outlined icon button with the input look: toolbar icons (Filters, Refresh...) and row actions. Add width/height. */
+export const iconToolSx = {
+  border: 1, borderColor: 'divider', bgcolor: 'background.paper', color: 'text.secondary',
+  backgroundImage: INPUT_GRADIENT,
+  boxShadow: INPUT_SHADOW,
+  '&:hover': { bgcolor: 'background.paper', color: 'primary.main', borderColor: 'primary.main' },
+  '&:active': { translate: PRESS_TRANSLATE, boxShadow: SOFT_PRESSED_SHADOW },
+} as const;
+
+/** Delete / Remove icon (action colour 'error'): red border and icon on hover instead of purple. */
+export const dangerHoverSx = USE_GLOSSY_THEME ? { '&:hover': { color: 'error.main', borderColor: 'error.main' } } : {};
+
+/** Icon action in a table row: small outlined box (glossy theme) or a plain grey icon. */
+export const rowIconSx = USE_GLOSSY_THEME ? { ...iconToolSx, width: 28, height: 28, '& svg': { fontSize: 16 } } : { color: 'text.secondary' };
+
+/** The "⋯" actions button on a grid card. */
+export const gridMenuSx = USE_GLOSSY_THEME ? { ...iconToolSx, width: 28, height: 28, '& svg': { fontSize: 18 } } : { color: 'text.secondary', m: '-4px' };
