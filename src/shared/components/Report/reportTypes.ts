@@ -55,7 +55,7 @@ export interface ReportFilter {
 /** Filter values by request parameter name. */
 export type FilterValues = Record<string, string | string[]>;
 
-/** Everything sent to the server: page, size, search, sortBy, sortDirection, filters and extra params. */
+/** Everything sent to the server: pageNo, pageSize, search, sortBy, sortDirection, filters and extra params. */
 export type ReportParams = Record<string, string | number>;
 
 export type SortDirection = 'ASC' | 'DESC';

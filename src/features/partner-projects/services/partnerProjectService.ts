@@ -11,33 +11,33 @@ const FORM_CALL = { skipErrorNotification: true } as const;
 const getPage = (url: string, params: ListParams, signal?: AbortSignal) =>
   apiService.get<ApiResponse<Page<Assignment>>>(url, { params, signal }).then((r) => r.data);
 
-// Multi-tenant, like authentication-services: accountId in the URL (reads, remove) or in the body (assign, update).
+// The backend takes the account from the access token: it is never sent in the URL or the body.
 export const partnerProjectService = {
   /** Every assignment of the account (filters: partnerId, projectId, relationshipType, status). */
-  list: (accountId: string, params: ListParams, signal?: AbortSignal) =>
-    getPage(`${API_URLS.PARTNER_PROJECTS}/account/${accountId}`, params, signal),
+  list: (params: ListParams, signal?: AbortSignal) =>
+    getPage(API_URLS.PARTNER_PROJECTS, params, signal),
 
   /** Active projects of one partner. */
-  listByPartner: (accountId: string, partnerId: number, params: ListParams, signal?: AbortSignal) =>
-    getPage(`${API_URLS.PARTNERS}/account/${accountId}/${partnerId}/projects`, params, signal),
+  listByPartner: (partnerId: number, params: ListParams, signal?: AbortSignal) =>
+    getPage(`${API_URLS.PARTNERS}/${partnerId}/projects`, params, signal),
 
   /** Active partners of one project. */
-  listByProject: (accountId: string, projectId: number, params: ListParams, signal?: AbortSignal) =>
-    getPage(`${API_URLS.PROJECTS}/account/${accountId}/${projectId}/partners`, params, signal),
+  listByProject: (projectId: number, params: ListParams, signal?: AbortSignal) =>
+    getPage(`${API_URLS.PROJECTS}/${projectId}/partners`, params, signal),
 
-  assign: (accountId: string, partnerId: number, projectId: number, body: AssignmentRequest) =>
+  assign: (partnerId: number, projectId: number, body: AssignmentRequest) =>
     apiService
-      .post<ApiResponse<Assignment>>(API_URLS.PARTNER_PROJECTS, { ...body, accountId, partnerId, projectId }, FORM_CALL)
+      .post<ApiResponse<Assignment>>(API_URLS.PARTNER_PROJECTS, { ...body, partnerId, projectId }, FORM_CALL)
       .then((r) => r.data),
 
-  update: (accountId: string, partnerId: number, projectId: number, body: AssignmentRequest) =>
+  update: (partnerId: number, projectId: number, body: AssignmentRequest) =>
     apiService
-      .put<ApiResponse<Assignment>>(API_URLS.PARTNER_PROJECTS, { ...body, accountId, partnerId, projectId }, FORM_CALL)
+      .put<ApiResponse<Assignment>>(API_URLS.PARTNER_PROJECTS, { ...body, partnerId, projectId }, FORM_CALL)
       .then((r) => r.data),
 
   /** Marks the assignment REMOVED; the history is kept. */
-  remove: (accountId: string, partnerId: number, projectId: number) =>
+  remove: (partnerId: number, projectId: number) =>
     apiService.delete<unknown>(
-      `${API_URLS.PARTNER_PROJECTS}/account/${accountId}/partners/${partnerId}/projects/${projectId}`,
+      `${API_URLS.PARTNER_PROJECTS}/partners/${partnerId}/projects/${projectId}`,
     ),
 };

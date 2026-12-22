@@ -6,7 +6,6 @@ import StatusIcon from '@mui/icons-material/FlagOutlined';
 import { Report, enumOptions, type ReportColumn, type ReportConfig, type ReportFilter } from '../../../shared/components/Report';
 import { notificationService } from '../../../core/services/notificationService';
 import { PERMISSIONS } from '../../../core/constants/permissions';
-import { useAuth } from '../../../shared/hooks/useAuth';
 import { partnerProjectService } from '../services/partnerProjectService';
 import { ASSIGNMENT_STATUSES, RELATIONSHIP_TYPES, type Assignment, type PickerOption } from '../types/partnerProjectTypes';
 import { AssignmentDialog } from './AssignmentDialog';
@@ -33,13 +32,12 @@ type DialogState = { mode: 'closed' } | { mode: 'assign' } | { mode: 'edit'; ass
  */
 export function AssignmentReport({ partner, project, title, description, fullPage, readOnly }: AssignmentReportProps) {
   const [dialog, setDialog] = useState<DialogState>({ mode: 'closed' });
-  const { accountId } = useAuth();
   const [reloadKey, setReloadKey] = useState(0);
 
   const fetch: ReportConfig<Assignment>['fetch'] = (params, signal) => {
-    if (partner) return partnerProjectService.listByPartner(accountId, partner.id, params, signal);
-    if (project) return partnerProjectService.listByProject(accountId, project.id, params, signal);
-    return partnerProjectService.list(accountId, params, signal);
+    if (partner) return partnerProjectService.listByPartner(partner.id, params, signal);
+    if (project) return partnerProjectService.listByProject(project.id, params, signal);
+    return partnerProjectService.list(params, signal);
   };
 
   const partnerColumns: ReportColumn<Assignment>[] = [
@@ -60,7 +58,7 @@ export function AssignmentReport({ partner, project, title, description, fullPag
   }
 
   const removeAssignment = async (row: Assignment) => {
-    await partnerProjectService.remove(accountId, row.partnerId, row.projectId);
+    await partnerProjectService.remove(row.partnerId, row.projectId);
     notificationService.success(`${row.partnerName} removed from ${row.projectName}.`);
   };
 

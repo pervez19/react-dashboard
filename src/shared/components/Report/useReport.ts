@@ -40,7 +40,7 @@ export function useReport<T extends ReportRow>(config: ReportConfig<T>) {
       (body) => {
         if (controller.signal.aborted) return;
         const data = mapResponse(body);
-        setResult({ rows: data.content, total: data.totalElements, loading: false, error: null });
+        setResult({ rows: data.content, total: data.totalRecord, loading: false, error: null });
       },
       (error: unknown) => {
         if (controller.signal.aborted) return;

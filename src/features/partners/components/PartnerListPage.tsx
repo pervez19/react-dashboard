@@ -7,16 +7,14 @@ import { Report, enumOptions, type ReportConfig } from '../../../shared/componen
 import { notificationService } from '../../../core/services/notificationService';
 import { PERMISSIONS } from '../../../core/constants/permissions';
 import { ROUTES } from '../../../core/constants/appConstants';
-import { useAuth } from '../../../shared/hooks/useAuth';
 import { partnerService } from '../services/partnerService';
 import { ORGANIZATION_TYPES, PARTNER_STATUSES, type Partner } from '../types/partnerTypes';
 
 export default function PartnerListPage() {
   const navigate = useNavigate();
-  const { accountId } = useAuth();
 
   const deletePartner = async (partner: Partner) => {
-    await partnerService.remove(accountId, partner.id);
+    await partnerService.remove(partner.id);
     notificationService.success(`Partner "${partner.organizationName}" deleted.`);
   };
 
@@ -25,7 +23,7 @@ export default function PartnerListPage() {
     description: 'Organizations your account works with.',
     fullPage: true,
     emptyMessage: 'No partner organizations match this search yet.',
-    fetch: (params, signal) => partnerService.list(accountId, params, signal),
+    fetch: (params, signal) => partnerService.list(params, signal),
     search: { placeholder: 'Search name, code, email, contact...' },
     defaultSort: { sortBy: 'createdAt', sortDirection: 'DESC' },
     exportFileName: 'partners',
@@ -88,7 +86,7 @@ export default function PartnerListPage() {
         confirm: 'Delete all selected partners? Their active project assignments are removed too.',
         // shortcut: one DELETE per row (at most one page); add a bulk endpoint if this gets slow.
         onClick: async (rows) => {
-          await Promise.all(rows.map((row) => partnerService.remove(accountId, row.id)));
+          await Promise.all(rows.map((row) => partnerService.remove(row.id)));
           notificationService.success(`${rows.length} partner(s) deleted.`);
         },
       },

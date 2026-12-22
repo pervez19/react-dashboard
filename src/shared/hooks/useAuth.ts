@@ -18,7 +18,6 @@ export function useAuth() {
   return {
     user: auth.user,
     /** The signed-in user's account (tenant). Sent in URLs / bodies; the backend checks it against the token. */
-    accountId: auth.user?.accountId ?? '',
     roles: auth.roles,
     isAuthenticated: auth.isAuthenticated,
     isLoading: auth.isLoading,

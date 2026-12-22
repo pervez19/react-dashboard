@@ -6,7 +6,6 @@ import ActionIcon from '@mui/icons-material/BoltOutlined';
 import RecordIdIcon from '@mui/icons-material/TagOutlined';
 import { Report, enumOptions, humanize, type ReportConfig } from '../../../shared/components/Report';
 import { Modal } from '../../../shared/components/Modal/Modal';
-import { useAuth } from '../../../shared/hooks/useAuth';
 import { auditLogService } from '../services/auditLogService';
 import { AUDIT_ACTIONS, AUDIT_ENTITY_TYPES, type AuditLog } from '../types/auditLogTypes';
 
@@ -33,14 +32,13 @@ function JsonBlock({ title, value }: { title: string; value: string | null }) {
 
 export default function AuditLogListPage() {
   const [selected, setSelected] = useState<AuditLog | null>(null);
-  const { accountId } = useAuth();
 
   const config: ReportConfig<AuditLog> = {
     title: 'Audit Logs',
     description: 'Who changed what, and when. Records cannot be edited.',
     fullPage: true,
     emptyMessage: 'There are no audit logs for this search yet.',
-    fetch: (params, signal) => auditLogService.list(accountId, params, signal),
+    fetch: (params, signal) => auditLogService.list(params, signal),
     search: { placeholder: 'Search by user email...' },
     defaultSort: { sortBy: 'performedAt', sortDirection: 'DESC' },
     exportFileName: 'audit-logs',

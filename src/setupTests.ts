@@ -49,7 +49,7 @@ export const makeUser = (overrides: Partial<User> = {}): User => ({
 });
 
 /** Exactly what /signin and /refresh-token return (envelope + LoginResponseDTO, Spring "ROLE_" authorities). */
-export const loginBody = (accessToken = 'at', user: User = makeUser(), refreshToken = `rt-for-${accessToken}`) => ({
+export const loginBody = (accessToken = 'at', user: User = makeUser()) => ({
   status: 'success',
   message: 'Login Successful',
   data: {
@@ -59,14 +59,13 @@ export const loginBody = (accessToken = 'at', user: User = makeUser(), refreshTo
     email: user.email,
     token: accessToken,
     tokenDuration: 3600000,
-    refreshToken,
     refreshTokenDuration: 7200000,
     roles: user.roles.map((r) => `ROLE_${r}`),
     permissions: user.permissions,
   },
 });
 
-/** Signs in through the real authService (so it holds a refresh token) and loads the session into the store. */
+/** Signs in through the real authService (so the session flag is set) and loads the session into the store. */
 export async function signInStore(store: AppStore, accessToken = 'at', user: User = makeUser()): Promise<void> {
   mockApi(() => ({ status: 200, data: loginBody(accessToken, user) }));
   const session = await authService.login({ email: user.email, password: 'pw' });

@@ -16,7 +16,7 @@ import { PROJECT_STATUSES, type Project } from '../types/projectTypes';
 
 export default function ProjectListPage() {
   const navigate = useNavigate();
-  const { hasPermission, accountId } = useAuth();
+  const { hasPermission } = useAuth();
   const canReadPartners = hasPermission(PERMISSIONS.READ_PARTNERS);
 
   // Options of the "Partner" filter.
@@ -24,15 +24,15 @@ export default function ProjectListPage() {
   const fetchPartners = useCallback(
     (signal: AbortSignal) =>
       canReadPartners
-        ? partnerService.list(accountId, { page: 0, size: 100, sortBy: 'organizationName', sortDirection: 'ASC' }, signal)
+        ? partnerService.list({ pageNo: 0, pageSize: 100, sortBy: 'organizationName', sortDirection: 'ASC' }, signal)
         : Promise.resolve(null),
-    [canReadPartners, accountId],
+    [canReadPartners],
   );
   const { data: partners } = useApi(fetchPartners);
   const partnerOptions = (partners?.content ?? []).map((p) => ({ label: p.organizationName, value: String(p.id) }));
 
   const deleteProject = async (project: Project) => {
-    await projectService.remove(accountId, project.id);
+    await projectService.remove(project.id);
     notificationService.success(`Project "${project.projectName}" deleted.`);
   };
 
@@ -41,7 +41,7 @@ export default function ProjectListPage() {
     description: 'Projects of your account and their status.',
     fullPage: true,
     emptyMessage: 'No projects match this search yet.',
-    fetch: (params, signal) => projectService.list(accountId, params, signal),
+    fetch: (params, signal) => projectService.list(params, signal),
     search: { placeholder: 'Search name or code...' },
     defaultSort: { sortBy: 'createdAt', sortDirection: 'DESC' },
     exportFileName: 'projects',
@@ -105,7 +105,7 @@ export default function ProjectListPage() {
         confirm: 'Delete all selected projects? Their active partner assignments are removed too.',
         // shortcut: one DELETE per row (at most one page); add a bulk endpoint if this gets slow.
         onClick: async (rows) => {
-          await Promise.all(rows.map((row) => projectService.remove(accountId, row.id)));
+          await Promise.all(rows.map((row) => projectService.remove(row.id)));
           notificationService.success(`${rows.length} project(s) deleted.`);
         },
       },

@@ -80,8 +80,8 @@ export function buildParams(options: {
 }): ReportParams {
   const params: ReportParams = {};
   if (options.paginate) {
-    params.page = options.page;
-    params.size = options.size;
+    params.pageNo = options.page;
+    params.pageSize = options.size;
   }
   if (options.search.trim()) params.search = options.search.trim();
   if (options.sort) {
@@ -104,12 +104,10 @@ export function defaultMapResponse<T>(body: unknown): Page<T> {
   const content = Array.isArray(page?.content) ? page.content : [];
   return {
     content,
-    page: page?.page ?? 0,
-    size: page?.size ?? content.length,
-    totalElements: page?.totalElements ?? content.length,
-    totalPages: page?.totalPages ?? 1,
-    first: page?.first ?? true,
-    last: page?.last ?? true,
+    currentPage: page?.currentPage ?? 0,
+    pageSize: page?.pageSize ?? content.length,
+    totalPage: page?.totalPage ?? 1,
+    totalRecord: page?.totalRecord ?? content.length,
   };
 }
 

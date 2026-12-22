@@ -20,35 +20,34 @@ Everything prefixed `VITE_` ships to the browser: never put secrets there.
 
 | Step | What happens |
 | ---- | ------------ |
-| **Startup / reload** | `AuthProvider` tries to restore the session; guards show a skeleton until it settles. On reload it calls `/v1/auth/refresh-token` with the stored refresh token, so the user stays signed in. |
-| **Login** | `POST /v1/auth/signin` → `{ status, message, data: { uuid, name, email, token, refreshToken, roles: ["ROLE_ADMIN"], ... } }`. The access token and user go to Redux (memory). The refresh token is kept in `sessionStorage` (survives reloads, cleared when the tab closes); never localStorage. `NoAuthGuard` redirects to the page the user asked for, or `/dashboard`. |
+| **Startup / reload** | `AuthProvider` tries to restore the session; guards show a skeleton until it settles. On reload it calls `/v1/auth/refresh-token` (the browser sends the refresh cookie), so the user stays signed in. |
+| **Login** | `POST /v1/auth/signin` → `{ status, message, data: { uuid, name, email, token, roles: ["ROLE_ADMIN"], ... } }`. The access token and user go to Redux (memory). The refresh token is an HttpOnly cookie that scripts cannot read; `localStorage` only holds a flag (`auth.hasSession`), never a token. All tabs share the session. `NoAuthGuard` redirects to the page the user asked for, or `/dashboard`. |
 | **API call** | The auth interceptor adds `Authorization: Bearer <token>`, only for our own API origin. A JWT that is about to expire is refreshed first. |
-| **401** | One shared refresh (single-flight in `authService.refreshAccessToken`); every concurrent 401 waits on it, then each request is retried once (`_retry`). Auth endpoints use `skipAuthRefresh`, so a refresh never triggers another refresh. |
+| **401** | One shared refresh (single-flight in `authService.refreshAccessToken`); every concurrent 401 waits on it (tabs take turns through a browser lock), then each request is retried once (`_retry`). Auth endpoints use `skipAuthRefresh`, so a refresh never triggers another refresh. |
 | **Refresh fails** | Auth state is cleared once, a "session expired" notice is shown, and `AuthGuard` redirects to the login page (`/`). |
-| **Logout** | `POST /v1/auth/logout` with the bearer token and `{ refreshToken }`, so the server revokes both. Local state is cleared even if that call fails. |
+| **Logout** | `POST /v1/auth/logout` with the bearer token and the refresh cookie, so the server revokes both and deletes the cookie. Local state is cleared even if that call fails. |
 
 ## Current backend (authentication-services)
 
 | Endpoint | Request | Response `data` |
 | -------- | ------- | --------------- |
-| `POST /v1/auth/signin` | `{ email, password }` | LoginResponseDTO (`token`, `refreshToken`, user fields, `roles`) |
-| `POST /v1/auth/refresh-token` | `{ refreshToken }` | LoginResponseDTO (rotated pair) |
-| `POST /v1/auth/logout` | Bearer + `{ refreshToken }` | `null` |
+| `POST /v1/auth/signin` | `{ email, password }` | LoginResponseDTO (`token`, user fields, `roles`) + refresh cookie |
+| `POST /v1/auth/refresh-token` | refresh cookie, no body | LoginResponseDTO + rotated refresh cookie |
+| `POST /v1/auth/logout` | Bearer (optional) + refresh cookie | `null` |
 | `POST /v1/auth/signup` | `{ name, email, password }` | UserDTO |
 
 All responses are wrapped in `{ status: "success", message, data }`. Roles arrive as Spring authorities (`ROLE_ADMIN`) and are mapped to `Role.ADMIN`.
 Every request also carries the gateway key header `gatewayKey` (`VITE_GATEWAY_API_KEY`).
 
-**Trade-off:** the backend returns the refresh token in the JSON body, so the frontend must store it. It lives in
-`sessionStorage`, which an injected script (XSS) could read. A strict Content-Security-Policy reduces that risk; an
-HttpOnly cookie set by the backend would remove it (see the `shortcut:` note in `authService`).
+The build adds a Content-Security-Policy to `index.html` (see `vite.config.ts`): only our own scripts run, and data can
+only be sent to the API. The web server should also send the header `Content-Security-Policy: frame-ancestors 'none'`.
 
 ### What the backend must do (the frontend cannot enforce these)
 
-- Refresh cookie: `HttpOnly; Secure; SameSite=Strict` (or `Lax`), scoped with `Path=/api/auth`.
+- Refresh cookie: `HttpOnly; Secure; Path=/api/v1/auth`. `SameSite=Strict` when the site and API share a domain, else `None`.
 - **Rotation + reuse detection**: if an already-used refresh token is presented, revoke the whole family.
   This requires server-side state, so the overall lifecycle is not fully stateless even though access tokens are.
-- CSRF (double-submit): set a readable `XSRF-TOKEN` cookie; check that the `X-XSRF-TOKEN` header matches it on `/auth/refresh` and `/auth/logout`. Axios sends the header automatically, only to our API origin.
+- CSRF: the gateway requires the custom `gatewayKey` header, which another website can only send if CORS allows it.
 - CORS: an exact `Access-Control-Allow-Origin` (never `*`) with `Access-Control-Allow-Credentials: true`.
 - Authorise **every** endpoint by role. Frontend guards and hidden menu items are UX only.
 - Short access-token TTL (5–15 min). Rate-limit login and refresh (the UI handles 429 with `Retry-After`).

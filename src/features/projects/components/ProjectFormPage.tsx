@@ -15,7 +15,6 @@ import { saveErrorMessage, textOrNull } from '../../../core/utils/formErrorUtils
 import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
 import { SOFT_BUTTON_TYPE } from '../../../core/constants/themeConstants';
 import { ROUTES } from '../../../core/constants/appConstants';
-import { useAuth } from '../../../shared/hooks/useAuth';
 import { projectService } from '../services/projectService';
 import { PROJECT_STATUSES, type Project, type ProjectFormValues } from '../types/projectTypes';
 
@@ -70,8 +69,7 @@ export default function ProjectFormPage() {
 }
 
 function EditProject({ id }: { id: string }) {
-  const { accountId } = useAuth();
-  const fetchProject = useCallback((signal: AbortSignal) => projectService.get(accountId, id, signal), [accountId, id]);
+  const fetchProject = useCallback((signal: AbortSignal) => projectService.get(id, signal), [id]);
   const { data, isLoading, error, reload } = useApi(fetchProject);
 
   if (isLoading) return <ContentSkeleton />;
@@ -83,7 +81,6 @@ function ProjectForm({ project, onReload }: { project?: Project; onReload?: () =
   const navigate = useNavigate();
   // The page that opened the form (the list passes it); otherwise editing returns to the details page.
   const from = (useLocation().state as { from?: string } | null)?.from;
-  const { accountId } = useAuth();
   const { values, errors, setErrors, handleChange, handleSubmit } = useFormValidation(toFormValues(project), schema);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -105,7 +102,7 @@ function ProjectForm({ project, onReload }: { project?: Project; onReload?: () =
       version: project?.version,
     };
     try {
-      const saved = project ? await projectService.update(accountId, project.id, body) : await projectService.create(accountId, body);
+      const saved = project ? await projectService.update(project.id, body) : await projectService.create(body);
       notificationService.success(project ? 'Project updated.' : 'Project created.');
       navigate((project && from) ?? generatePath(ROUTES.PROJECT_DETAILS, { id: String(saved.id) }));
     } catch (e) {

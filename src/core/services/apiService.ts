@@ -38,7 +38,8 @@ export const apiClient = axios.create({
     // Every request (auth endpoints included) must carry the gateway API key.
     [GATEWAY_KEY_HEADER]: env.gatewayApiKey,
   },
-  // CSRF double-submit: the backend sets a readable XSRF cookie; Axios echoes it in a header.
+  // CSRF double-submit, only if a backend sets a readable XSRF cookie. Ours relies on the gateway key header above:
+  // other websites cannot send it (CORS).
   xsrfCookieName: XSRF_COOKIE_NAME,
   xsrfHeaderName: XSRF_HEADER_NAME,
   withXSRFToken: isOwnApiRequest,

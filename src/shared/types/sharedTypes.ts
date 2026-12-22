@@ -32,10 +32,9 @@ export interface ApiResponse<T> {
 /** A page of a server-side paged list (the `data` of a list endpoint). */
 export interface Page<T> {
   content: T[];
-  page: number;
-  size: number;
-  totalElements: number;
-  totalPages: number;
-  first: boolean;
-  last: boolean;
+  /** 0-based. */
+  currentPage: number;
+  pageSize: number;
+  totalPage: number;
+  totalRecord: number;
 }

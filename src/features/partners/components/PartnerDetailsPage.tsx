@@ -24,8 +24,8 @@ import { StatusBadge } from '../../../shared/components/StatusBadge/StatusBadge'
 export default function PartnerDetailsPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
-  const { hasPermission, accountId } = useAuth();
-  const fetchPartner = useCallback((signal: AbortSignal) => partnerService.get(accountId, id, signal), [accountId, id]);
+  const { hasPermission } = useAuth();
+  const fetchPartner = useCallback((signal: AbortSignal) => partnerService.get(id, signal), [id]);
   const { data: partner, isLoading, error } = useApi(fetchPartner);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -36,7 +36,7 @@ export default function PartnerDetailsPage() {
   const deletePartner = async () => {
     setDeleting(true);
     try {
-      await partnerService.remove(accountId, partner.id);
+      await partnerService.remove(partner.id);
       notificationService.success(`Partner "${partner.organizationName}" deleted.`);
       navigate(ROUTES.PARTNERS);
     } catch {

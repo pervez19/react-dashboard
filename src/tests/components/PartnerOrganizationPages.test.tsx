@@ -21,14 +21,11 @@ const PARTNER = {
 };
 // The first page load is lazy (code-split); under a full parallel test run it can take a few seconds.
 const SLOW = { timeout: 10000 };
-const page = (content: unknown[]) => ({ content, page: 0, size: 10, totalElements: content.length, totalPages: 1, first: true, last: true });
+const page = (content: unknown[]) => ({ content, currentPage: 0, pageSize: 10, totalPage: 3, totalRecord: 25 });
 
 /** Real providers, guards, interceptors and routes; the session is restored with a token carrying `authorities`. */
-// The test user (makeUser) belongs to account "acc-1".
-const PARTNER_LIST_URL = `${API_URLS.PARTNERS}/account/acc-1`;
-
 function renderApp(path: string, authorities: string[], handler: MockHandler) {
-  sessionStorage.setItem('auth.refreshToken', 'rt');
+  localStorage.setItem('auth.hasSession', '1');
   const token = makeJwt(3600, { authorities });
   const calls = mockApi((config) => (config.url === API_URLS.AUTH.REFRESH ? { status: 200, data: loginBody(token) } : handler(config)));
   const store = makeStore();
@@ -49,7 +46,7 @@ describe('Partner Organization pages', () => {
 
   it('lists partners from the API, with actions matching the permissions', async () => {
     const app = renderApp(ROUTES.PARTNERS, ['read-partners'], (c) =>
-      c.url === PARTNER_LIST_URL ? ok(page([PARTNER])) : { status: 404 });
+      c.url === API_URLS.PARTNERS ? ok(page([PARTNER])) : { status: 404 });
     cleanup = app.cleanup;
 
     expect(await screen.findByText('Acme Foundation', {}, SLOW)).toBeInTheDocument();
@@ -58,8 +55,8 @@ describe('Partner Organization pages', () => {
     expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Create partner' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
-    // multi-tenant: the signed-in user's account is in the URL
-    expect(app.calls.find((c) => c.url === PARTNER_LIST_URL)?.params).toMatchObject({ page: 0, size: 10, sortBy: 'createdAt' });
+    expect(screen.getByText('Showing 1–10 of 25')).toBeInTheDocument();
+    expect(app.calls.find((c) => c.url === API_URLS.PARTNERS)?.params).toMatchObject({ pageNo: 0, pageSize: 10, sortBy: 'createdAt' });
   });
 
   it('lists the partner\'s projects on its details page, read only even for users who may change them', async () => {
@@ -70,8 +67,8 @@ describe('Partner Organization pages', () => {
     };
     const permissions = ['read-partners', 'read-partner-projects', 'assign-partner-project', 'update-partner-project', 'remove-partner-project'];
     const app = renderApp('/partners/7', permissions, (c) => {
-      if (c.url === `${PARTNER_LIST_URL}/7`) return ok(PARTNER);
-      if (c.url === `${PARTNER_LIST_URL}/7/projects`) return ok(page([assignment]));
+      if (c.url === `${API_URLS.PARTNERS}/7`) return ok(PARTNER);
+      if (c.url === `${API_URLS.PARTNERS}/7/projects`) return ok(page([assignment]));
       return { status: 404 };
     });
     cleanup = app.cleanup;
@@ -95,11 +92,11 @@ describe('Partner Organization pages', () => {
       plannedProjects: 4, ongoingProjects: 17, completedProjects: 6, onHoldProjects: 2, cancelledProjects: 1,
     };
     const app = renderApp(ROUTES.DASHBOARD, ['read-partner-dashboard'], (c) => {
-      if (c.url?.endsWith('/overview')) return ok(overview);
-      if (c.url?.endsWith('/project-statistics')) {
+      if (c.url === `${API_URLS.PARTNER_DASHBOARD}/overview`) return ok(overview);
+      if (c.url === `${API_URLS.PARTNER_DASHBOARD}/project-statistics`) {
         return ok({ byStatus: [{ label: 'ONGOING', count: 17 }], byPartner: [{ partnerId: 7, partnerName: 'Acme Foundation', count: 5 }] });
       }
-      if (c.url?.endsWith('/recent')) return ok({ recentPartners: [PARTNER], recentProjects: [] });
+      if (c.url === `${API_URLS.PARTNER_DASHBOARD}/recent`) return ok({ recentPartners: [PARTNER], recentProjects: [] });
       return { status: 404 };
     });
     cleanup = app.cleanup;
@@ -128,6 +125,7 @@ describe('Partner Organization pages', () => {
     expect(await screen.findByText('Organization code already exists')).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('Please fix the highlighted fields.');
     const sent = JSON.parse(app.calls.find((c) => c.method === 'post' && c.url === API_URLS.PARTNERS)!.data as string);
-    expect(sent).toMatchObject({ accountId: 'acc-1', organizationName: 'Acme Foundation', organizationCode: 'ACME-01', organizationType: 'NGO', status: 'ACTIVE', email: null });
+    expect(sent).toMatchObject({ organizationName: 'Acme Foundation', organizationCode: 'ACME-01', organizationType: 'NGO', status: 'ACTIVE', email: null });
+    expect(sent).not.toHaveProperty('accountId'); // the backend takes it from the token
   }, 30000); // lazy page load + MUI select take several seconds under a full parallel run
 });

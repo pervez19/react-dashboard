@@ -9,7 +9,6 @@ import { normalizeApiError } from '../../../core/interceptors/errorInterceptor';
 import { saveErrorMessage, textOrNull } from '../../../core/utils/formErrorUtils';
 import { SOFT_BUTTON_TYPE } from '../../../core/constants/themeConstants';
 import type { FieldErrors } from '../../../shared/types/sharedTypes';
-import { useAuth } from '../../../shared/hooks/useAuth';
 import { partnerService } from '../../partners/services/partnerService';
 import { projectService } from '../../projects/services/projectService';
 import { partnerProjectService } from '../services/partnerProjectService';
@@ -17,7 +16,7 @@ import { RELATIONSHIP_TYPES, type Assignment, type PickerOption } from '../types
 import { EntityPicker } from './EntityPicker';
 
 const REMARKS_MAX = 500;
-const PICKER_PAGE = { size: 20, sortDirection: 'ASC' } as const;
+const PICKER_PAGE = { pageSize: 20, sortDirection: 'ASC' } as const;
 
 // The "en-CA" locale formats dates as yyyy-MM-dd, in the user's own time zone.
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -39,22 +38,21 @@ interface AssignmentDialogProps {
  */
 export function AssignmentDialog({ assignment, partner: fixedPartner, project: fixedProject, onClose, onSaved }: AssignmentDialogProps) {
   const editing = !!assignment;
-  const { accountId } = useAuth();
 
   // useCallback so the pickers don't search again on every render
   const searchPartners = useCallback(
     (text: string, signal: AbortSignal) =>
       partnerService
-        .list(accountId, { ...PICKER_PAGE, search: text, sortBy: 'organizationName' }, signal)
+        .list({ ...PICKER_PAGE, search: text, sortBy: 'organizationName' }, signal)
         .then((page) => page.content.map((p) => ({ id: p.id, label: `${p.organizationName} (${p.organizationCode})` }))),
-    [accountId],
+    [],
   );
   const searchProjects = useCallback(
     (text: string, signal: AbortSignal) =>
       projectService
-        .list(accountId, { ...PICKER_PAGE, search: text, sortBy: 'projectName' }, signal)
+        .list({ ...PICKER_PAGE, search: text, sortBy: 'projectName' }, signal)
         .then((page) => page.content.map((p) => ({ id: p.id, label: `${p.projectName} (${p.projectCode})` }))),
-    [accountId],
+    [],
   );
   const [partner, setPartner] = useState<PickerOption | null>(
     assignment ? { id: assignment.partnerId, label: `${assignment.partnerName} (${assignment.partnerCode})` } : fixedPartner ?? null,
@@ -89,10 +87,10 @@ export function AssignmentDialog({ assignment, partner: fixedPartner, project: f
     const body = { relationshipType, assignedDate: assignedDate || null, remarks: textOrNull(remarks) };
     try {
       if (editing) {
-        await partnerProjectService.update(accountId, partner.id, project.id, body);
+        await partnerProjectService.update(partner.id, project.id, body);
         notificationService.success('Assignment updated.');
       } else {
-        await partnerProjectService.assign(accountId, partner.id, project.id, body);
+        await partnerProjectService.assign(partner.id, project.id, body);
         notificationService.success('Partner assigned to the project.');
       }
       onSaved();

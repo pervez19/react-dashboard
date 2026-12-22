@@ -34,5 +34,5 @@ if (!window.matchMedia) {
     }) as MediaQueryList;
 }
 
-// The refresh token is kept in sessionStorage; never let one test's session leak into the next.
-afterEach(() => sessionStorage.clear());
+// The session flag is kept in localStorage; never let one test's session leak into the next.
+afterEach(() => localStorage.clear());

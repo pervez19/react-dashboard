@@ -1,4 +1,4 @@
-import { useCallback, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { Link as RouterLink, generatePath } from 'react-router-dom';
 import {
   Alert, Box, Card, CardContent, Grid, LinearProgress, Link, List, ListItem, ListItemText, Stack, Typography,
@@ -13,7 +13,6 @@ import { formatNumber } from '../../../core/utils/commonUtils';
 import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
 import { ROUTES } from '../../../core/constants/appConstants';
 import type { ApiError } from '../../../core/interceptors/errorInterceptor';
-import { useAuth } from '../../../shared/hooks/useAuth';
 import { partnerDashboardService } from '../services/partnerDashboardService';
 import { StatusBadge } from '../../../shared/components/StatusBadge/StatusBadge';
 
@@ -97,13 +96,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 const shortDate = (epochMs: number) => new Date(epochMs).toLocaleDateString(undefined, { dateStyle: 'medium' });
 
 export default function PartnerDashboardPage() {
-  const { accountId } = useAuth();
-  // useCallback: useApi fetches again only when the account changes
-  const overview = useApi(useCallback((signal: AbortSignal) => partnerDashboardService.overview(accountId, signal), [accountId]));
-  const statistics = useApi(
-    useCallback((signal: AbortSignal) => partnerDashboardService.projectStatistics(accountId, signal), [accountId]),
-  );
-  const recent = useApi(useCallback((signal: AbortSignal) => partnerDashboardService.recent(accountId, signal), [accountId]));
+  const overview = useApi(partnerDashboardService.overview);
+  const statistics = useApi(partnerDashboardService.projectStatistics);
+  const recent = useApi(partnerDashboardService.recent);
 
   return (
     <Stack spacing={3}>

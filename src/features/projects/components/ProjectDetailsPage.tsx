@@ -31,8 +31,8 @@ const money = (value: number | null) =>
 export default function ProjectDetailsPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
-  const { hasPermission, accountId } = useAuth();
-  const fetchProject = useCallback((signal: AbortSignal) => projectService.get(accountId, id, signal), [accountId, id]);
+  const { hasPermission } = useAuth();
+  const fetchProject = useCallback((signal: AbortSignal) => projectService.get(id, signal), [id]);
   const { data: project, isLoading, error } = useApi(fetchProject);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -43,7 +43,7 @@ export default function ProjectDetailsPage() {
   const deleteProject = async () => {
     setDeleting(true);
     try {
-      await projectService.remove(accountId, project.id);
+      await projectService.remove(project.id);
       notificationService.success(`Project "${project.projectName}" deleted.`);
       navigate(ROUTES.PROJECTS);
     } catch {

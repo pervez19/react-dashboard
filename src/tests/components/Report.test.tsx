@@ -20,12 +20,10 @@ const ROWS: Row[] = [
 const fakeFetch = () =>
   jest.fn(async (params: ReportParams) => ({
     content: ROWS,
-    page: Number(params.page),
-    size: Number(params.size),
-    totalElements: 25,
-    totalPages: 3,
-    first: params.page === 0,
-    last: false,
+    currentPage: Number(params.pageNo),
+    pageSize: Number(params.pageSize),
+    totalPage: 3,
+    totalRecord: 25,
   }));
 
 function renderReport(config: ReportConfig<Row>, authorities: string[] = []) {
@@ -53,7 +51,7 @@ describe('Report', () => {
 
     expect(await screen.findByText('Acme Foundation')).toBeInTheDocument();
     expect(screen.getByText('Suspended')).toBeInTheDocument(); // badge text is humanized
-    expect(fetch).toHaveBeenCalledWith({ page: 0, size: 10 }, expect.any(AbortSignal));
+    expect(fetch).toHaveBeenCalledWith({ pageNo: 0, pageSize: 10 }, expect.any(AbortSignal));
   });
 
   it('sends sort, page and search parameters to the server', async () => {
@@ -63,10 +61,10 @@ describe('Report', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Name' }));
     await waitFor(() => expect(fetch).toHaveBeenLastCalledWith(
-      { page: 0, size: 10, sortBy: 'name', sortDirection: 'ASC' }, expect.any(AbortSignal)));
+      { pageNo: 0, pageSize: 10, sortBy: 'name', sortDirection: 'ASC' }, expect.any(AbortSignal)));
 
     await userEvent.click(screen.getByRole('button', { name: 'Go to next page' }));
-    await waitFor(() => expect(fetch).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1 }), expect.any(AbortSignal)));
+    await waitFor(() => expect(fetch).toHaveBeenLastCalledWith(expect.objectContaining({ pageNo: 1 }), expect.any(AbortSignal)));
 
     // Typing alone calls nothing; Enter searches and goes back to the first page.
     const callsBefore = fetch.mock.calls.length;
@@ -75,7 +73,7 @@ describe('Report', () => {
     expect(fetch).toHaveBeenCalledTimes(callsBefore);
     await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(fetch).toHaveBeenLastCalledWith(
-      expect.objectContaining({ page: 0, search: 'acme' }), expect.any(AbortSignal)));
+      expect.objectContaining({ pageNo: 0, search: 'acme' }), expect.any(AbortSignal)));
 
     // The × button empties the box and shows the full list again without Enter.
     await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
@@ -165,7 +163,7 @@ describe('Report', () => {
   });
 
   it('shows the empty state and the server error', async () => {
-    const empty = jest.fn(async () => ({ content: [], page: 0, size: 10, totalElements: 0, totalPages: 0, first: true, last: true }));
+    const empty = jest.fn(async () => ({ content: [], currentPage: 0, pageSize: 10, totalPage: 0, totalRecord: 0 }));
     const { unmount } = renderReport({ ...baseConfig(fakeFetch()), fetch: empty, emptyMessage: 'No partners yet' });
     expect(await screen.findByText('No partners yet')).toBeInTheDocument();
     unmount();

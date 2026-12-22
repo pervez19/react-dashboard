@@ -43,8 +43,8 @@ describe('App (integration)', () => {
   beforeEach(() => notificationService.clear());
   afterEach(() => cleanup());
 
-  it('keeps the user signed in across a page reload (session restored from the stored refresh token)', async () => {
-    sessionStorage.setItem('auth.refreshToken', 'rt-from-before-reload');
+  it('keeps the user signed in across a page reload (session restored from the refresh cookie)', async () => {
+    localStorage.setItem('auth.hasSession', '1');
     const app = renderApp('/dashboard', (c) =>
       c.url === API_URLS.AUTH.REFRESH ? { status: 200, data: loginBody(DASHBOARD_TOKEN) } : { status: 404 },
     );
@@ -57,9 +57,8 @@ describe('App (integration)', () => {
     expect(app.store.getState().auth.accessToken).toBe(DASHBOARD_TOKEN);
     const refreshCalls = app.calls.filter((c) => c.url === API_URLS.AUTH.REFRESH);
     expect(refreshCalls).toHaveLength(1);
-    expect(JSON.parse(refreshCalls[0]!.data as string)).toEqual({ refreshToken: 'rt-from-before-reload' });
-    expect(sessionStorage.getItem('auth.refreshToken')).toBe(`rt-for-${DASHBOARD_TOKEN}`); // rotated
-    expect(Object.values({ ...sessionStorage })).not.toContain(DASHBOARD_TOKEN); // access token is never stored
+    expect(refreshCalls[0]!.withCredentials).toBe(true); // the browser attaches the cookie
+    expect({ ...localStorage, ...sessionStorage }).toEqual({ 'auth.hasSession': '1' }); // no token is ever stored
   });
 
   it('without a stored session, redirects to login, then back to the requested page after signing in', async () => {
@@ -76,7 +75,7 @@ describe('App (integration)', () => {
     expect(await screen.findByRole('button', { name: 'Account menu' })).toBeInTheDocument();
     expect(app.router.state.location.pathname).toBe('/dashboard');
     expect(app.calls.some((c) => c.url === API_URLS.AUTH.REFRESH)).toBe(false); // nothing to restore
-    expect(sessionStorage.getItem('auth.refreshToken')).toBe(`rt-for-${DASHBOARD_TOKEN}`);
+    expect(localStorage.getItem('auth.hasSession')).toBe('1');
   });
 
   it.each(['/partners', '/no-such-page', '/login'])('sends a guest who opens %s to the login page at the base URL', async (path) => {
@@ -106,7 +105,7 @@ describe('App (integration)', () => {
   });
 
   it('sends signed-in users without the dashboard permission to the access-denied page', async () => {
-    sessionStorage.setItem('auth.refreshToken', 'rt');
+    localStorage.setItem('auth.hasSession', '1');
     const app = renderApp('/', (c) =>
       c.url === API_URLS.AUTH.REFRESH ? { status: 200, data: loginBody('at') } : { status: 404 },
     );
@@ -115,7 +114,7 @@ describe('App (integration)', () => {
   });
 
   it('sign out revokes the session on the server and returns to the login page', async () => {
-    sessionStorage.setItem('auth.refreshToken', 'rt');
+    localStorage.setItem('auth.hasSession', '1');
     const app = renderApp('/dashboard', (c) => {
       if (c.url === API_URLS.AUTH.REFRESH) return { status: 200, data: loginBody('at') };
       if (c.url === API_URLS.AUTH.LOGOUT) return { status: 200, data: { status: 'success', data: null } };
@@ -130,7 +129,7 @@ describe('App (integration)', () => {
     expect(app.router.state.location.pathname).toBe('/');
     const logoutCall = app.calls.find((c) => c.url === API_URLS.AUTH.LOGOUT);
     expect(logoutCall?.headers.get('Authorization')).toBe('Bearer at');
-    expect(JSON.parse(logoutCall?.data as string)).toEqual({ refreshToken: 'rt-for-at' });
-    expect(sessionStorage.getItem('auth.refreshToken')).toBeNull();
+    expect(logoutCall?.withCredentials).toBe(true);
+    expect(localStorage.getItem('auth.hasSession')).toBeNull();
   });
 });

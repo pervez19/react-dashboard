@@ -23,7 +23,6 @@ interface RawLoginData {
   name?: unknown;
   email?: unknown;
   token?: unknown;
-  refreshToken?: unknown;
     roles?: unknown;
   permissions?: unknown;
 }
@@ -46,11 +45,10 @@ const toStringList = (value: unknown): string[] =>
 const toRoles = (value: unknown): Role[] => toStringList(value).map((r) => r.replace(/^ROLE_/, '')).filter(isRole);
 
 // Trust boundary: validate what the server returns before it reaches app state.
-function parseLoginData(body: unknown): { session: AuthSession; refreshToken: string } {
+function parseLoginData(body: unknown): AuthSession {
   const d = unwrap(body) as RawLoginData | null;
   if (!d || !isNonEmptyString(d.uuid) || !isNonEmptyString(d.email)) throw invalid('user profile');
   if (!isNonEmptyString(d.token)) throw invalid('access token');
-  if (!isNonEmptyString(d.refreshToken)) throw invalid('refresh token');
 
   const user: User = {
     id: d.uuid,
@@ -60,49 +58,54 @@ function parseLoginData(body: unknown): { session: AuthSession; refreshToken: st
     roles: toRoles(d.roles),
     permissions: toStringList(d.permissions),
   };
-  return { session: { accessToken: d.token, user }, refreshToken: d.refreshToken };
+  return { accessToken: d.token, user };
 }
 
 /**
- * The backend returns the refresh token in the response body, so the frontend has to keep it. It goes in
- * sessionStorage: it survives a page reload but is gone when the tab/browser closes, and it is never sent
- * anywhere except /refresh-token and /logout. The access token itself stays in memory (Redux) only.
- * shortcut: script injected into the page (XSS) can read sessionStorage; if the backend ever sets the
- * refresh token as an HttpOnly cookie, delete this store and let the browser send the cookie.
+ * The refresh token itself is an HttpOnly cookie: scripts (and so XSS) can't read it, the browser sends it.
+ * This flag only remembers that a session may exist. It avoids a pointless refresh call for guests, and keeps the
+ * user signed out after a reload when the logout call could not reach the server to delete the cookie.
  */
-const REFRESH_TOKEN_KEY = 'auth.refreshToken';
-export const refreshTokenStore = {
-  get(): string | null {
+const SESSION_KEY = 'auth.hasSession';
+export const sessionHint = {
+  exists(): boolean {
     try {
-      return sessionStorage.getItem(REFRESH_TOKEN_KEY);
+      return localStorage.getItem(SESSION_KEY) !== null;
     } catch {
-      return null; // storage disabled (e.g. strict privacy mode): behaves like "no session"
+      return false; // storage disabled (e.g. strict privacy mode): behaves like "no session"
     }
   },
-  set(token: string): void {
+  set(): void {
     try {
-      sessionStorage.setItem(REFRESH_TOKEN_KEY, token);
+      localStorage.setItem(SESSION_KEY, '1');
     } catch {
-      // Can't persist: the session still works until the next reload.
+      // Can't persist: the user signs in again after a reload.
     }
   },
   clear(): void {
     try {
-      sessionStorage.removeItem(REFRESH_TOKEN_KEY);
+      localStorage.removeItem(SESSION_KEY);
     } catch {
       // nothing stored
     }
   },
 };
 
+/**
+ * All tabs share one refresh cookie, and the server treats a second use of it as theft (every session is revoked).
+ * So tabs take turns: the next one sends the cookie the previous one received.
+ */
+const oneTabAtATime = <T>(refresh: () => Promise<T>): Promise<T> =>
+  'locks' in navigator ? (navigator.locks.request('auth-refresh', refresh) as Promise<T>) : refresh();
+
 let refreshInFlight: Promise<RefreshResponse> | null = null;
 
 export const authService = {
   async login(credentials: LoginRequest): Promise<AuthSession> {
-    const { session, refreshToken } = parseLoginData(
+    const session = parseLoginData(
       await apiService.post<unknown>(API_URLS.AUTH.LOGIN, credentials, AUTH_CALL),
     );
-    refreshTokenStore.set(refreshToken);
+    sessionHint.set();
     return session;
   },
 
@@ -112,32 +115,25 @@ export const authService = {
   },
 
   /**
-   * Revokes the access token (sent by the auth interceptor) and the refresh token on the server.
-   * The stored refresh token is removed first, so the user stays signed out even if the call fails.
+   * Revokes the access token (sent by the auth interceptor) and the refresh token (cookie) on the server.
+   * The session flag is removed first, so the user stays signed out even if the call fails.
    */
   async logout(): Promise<void> {
-    const refreshToken = refreshTokenStore.get();
-    refreshTokenStore.clear();
-    await apiService.post<unknown>(API_URLS.AUTH.LOGOUT, refreshToken ? { refreshToken } : undefined, AUTH_CALL);
+    sessionHint.clear();
+    await apiService.post<unknown>(API_URLS.AUTH.LOGOUT, undefined, AUTH_CALL);
   },
 
   /**
-   * Sends the stored refresh token and stores the rotated one the backend returns.
+   * The browser sends the refresh cookie and stores the rotated one from the response.
    * Single-flight: every concurrent caller (startup, StrictMode double effects, parallel 401s) shares one
    * request, because two parallel refreshes would look like token reuse and revoke all sessions.
    */
   refreshAccessToken(): Promise<RefreshResponse> {
-    const refreshToken = refreshTokenStore.get();
-    if (!refreshToken) return Promise.reject(new ApiError('No active session.', 401, 'NO_REFRESH_TOKEN'));
-    refreshInFlight ??= apiService
-      .post<unknown>(API_URLS.AUTH.REFRESH, { refreshToken }, AUTH_CALL)
-      .then((body) => {
-        const parsed = parseLoginData(body);
-        refreshTokenStore.set(parsed.refreshToken); // rotated: the old one is now invalid
-        return parsed.session;
-      })
+    if (!sessionHint.exists()) return Promise.reject(new ApiError('No active session.', 401, 'NO_REFRESH_TOKEN'));
+    refreshInFlight ??= oneTabAtATime(() => apiService.post<unknown>(API_URLS.AUTH.REFRESH, undefined, AUTH_CALL))
+      .then(parseLoginData)
       .catch((e: unknown) => {
-        refreshTokenStore.clear(); // expired / revoked / reused: the session can't be recovered
+        sessionHint.clear(); // expired / revoked / reused: the session can't be recovered
         throw e;
       })
       .finally(() => {
@@ -163,7 +159,7 @@ export const authService = {
     };
   },
 
-  /** Restores the session on startup / page reload from the stored refresh token. Returns null when there is none. */
+  /** Restores the session on startup / page reload from the refresh cookie. Returns null when there is none. */
   async checkAuthentication(): Promise<AuthSession | null> {
     try {
       const { accessToken, user } = await authService.refreshAccessToken();

@@ -15,7 +15,6 @@ import { saveErrorMessage, textOrNull } from '../../../core/utils/formErrorUtils
 import { ButtonType } from '../../../core/enums/ButtonTypeEnum';
 import { SOFT_BUTTON_TYPE } from '../../../core/constants/themeConstants';
 import { ROUTES } from '../../../core/constants/appConstants';
-import { useAuth } from '../../../shared/hooks/useAuth';
 import { partnerService } from '../services/partnerService';
 import { ORGANIZATION_TYPES, PARTNER_STATUSES, type Partner, type PartnerFormValues } from '../types/partnerTypes';
 
@@ -63,8 +62,7 @@ export default function PartnerFormPage() {
 }
 
 function EditPartner({ id }: { id: string }) {
-  const { accountId } = useAuth();
-  const fetchPartner = useCallback((signal: AbortSignal) => partnerService.get(accountId, id, signal), [accountId, id]);
+  const fetchPartner = useCallback((signal: AbortSignal) => partnerService.get(id, signal), [id]);
   const { data, isLoading, error, reload } = useApi(fetchPartner);
 
   if (isLoading) return <ContentSkeleton />;
@@ -76,7 +74,6 @@ function PartnerForm({ partner, onReload }: { partner?: Partner; onReload?: () =
   const navigate = useNavigate();
   // The page that opened the form (the list passes it); otherwise editing returns to the details page.
   const from = (useLocation().state as { from?: string } | null)?.from;
-  const { accountId } = useAuth();
   const { values, errors, setErrors, handleChange, handleSubmit } = useFormValidation(toFormValues(partner), schema);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -100,8 +97,8 @@ function PartnerForm({ partner, onReload }: { partner?: Partner; onReload?: () =
       version: partner?.version,
     };
     try {
-      if (partner) await partnerService.update(accountId, partner.id, body);
-      else await partnerService.create(accountId, body);
+      if (partner) await partnerService.update(partner.id, body);
+      else await partnerService.create(body);
       notificationService.success(partner ? 'Partner updated.' : 'Partner created.');
       navigate(partner ? (from ?? generatePath(ROUTES.PARTNER_DETAILS, { id: String(partner.id) })) : ROUTES.PARTNERS);
     } catch (e) {
