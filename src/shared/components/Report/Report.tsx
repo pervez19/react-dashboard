@@ -9,7 +9,7 @@ import { ReportTable } from './ReportTable';
 import { ReportGrid } from './ReportGrid';
 import { useReport } from './useReport';
 import { downloadCsv, toCsv } from './reportUtils';
-import type { ReportConfig, ReportRow } from './reportTypes';
+import type { ReportConfig, ReportRow, ToolbarTool } from './reportTypes';
 
 interface PendingConfirm {
   message: string;
@@ -39,6 +39,7 @@ export function Report<T extends ReportRow>({ config }: { config: ReportConfig<T
   useEffect(() => setSelectedIds([]), [report.rows]);
 
   const allowed = (permission?: string) => !permission || hasPermission(permission);
+  const showTool = (tool: ToolbarTool) => !config.hideTools?.includes(tool);
   const headerActions = (config.headerActions ?? []).filter((a) => allowed(a.permission));
   const allRowActions = (config.rowActions ?? []).filter((a) => allowed(a.permission));
   // Clicking a row runs this action (default "view"), so it needs no button.
@@ -105,24 +106,25 @@ export function Report<T extends ReportRow>({ config }: { config: ReportConfig<T
           title={config.title}
           isPageTitle={!!config.fullPage}
           description={config.description}
-          showSearch={!!config.search && config.search.enabled !== false}
+          showSearch={showTool('search') && !!config.search && config.search.enabled !== false}
           searchPlaceholder={config.search?.placeholder}
           search={report.search}
           onSearch={report.setSearch}
-          hasFilters={(config.filters ?? []).length > 0}
+          showFilters={showTool('filters') && (config.filters ?? []).length > 0}
           activeFilterCount={activeFilterCount}
           filtersOpen={filtersOpen}
           onToggleFilters={() => setFiltersOpen((open) => !open)}
+          showColumns={showTool('columns')}
           columns={config.columns}
           hiddenKeys={hiddenKeys}
           onToggleColumn={(key) =>
             setHiddenKeys((keys) => (keys.includes(key) ? keys.filter((k) => k !== key) : [...keys, key]))
           }
-          onRefresh={report.reload}
-          onExport={config.exportFileName === false ? undefined : exportCsv}
+          onRefresh={showTool('refresh') ? report.reload : undefined}
+          onExport={showTool('export') && config.exportFileName !== false ? exportCsv : undefined}
           headerActions={headerActions}
           view={view}
-          showViewToggle={config.gridView !== false}
+          showViewToggle={showTool('view') && config.gridView !== false}
           onViewChange={(next) => {
             setView(next);
             setSelectedIds([]); // the grid has no selection
@@ -132,7 +134,7 @@ export function Report<T extends ReportRow>({ config }: { config: ReportConfig<T
 
       <Paper variant="outlined" sx={tableBox}>
         {config.filters && config.filters.length > 0 && (
-          <Collapse in={filtersOpen}>
+          <Collapse in={filtersOpen || !showTool('filters')}>
             <ReportFilters filters={config.filters} applied={report.filters} onApply={report.setFilters} gutter={gutter} />
           </Collapse>
         )}

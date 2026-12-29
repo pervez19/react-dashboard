@@ -65,6 +65,9 @@ export interface ReportSort {
   sortDirection: SortDirection;
 }
 
+/** A built-in toolbar item. `search` is the search box, `view` is the list / grid pair. */
+export type ToolbarTool = 'search' | 'filters' | 'view' | 'refresh' | 'columns' | 'export';
+
 /** A button above the table, e.g. "Create partner". */
 export interface HeaderAction {
   key: string;
@@ -72,7 +75,8 @@ export interface HeaderAction {
   icon?: ReactNode;
   /** Hidden when the user lacks this permission. */
   permission?: string;
-  variant?: 'contained' | 'outlined' | 'text';
+  /** 'icon': a square icon button next to Refresh, Columns...; needs `icon`, and `label` becomes its tooltip. */
+  variant?: 'contained' | 'outlined' | 'text' | 'icon';
   onClick: () => void;
 }
 
@@ -141,6 +145,11 @@ export interface ReportConfig<T extends ReportRow> {
   selectable?: boolean;
   /** Show the toolbar (search, refresh, columns, export, header actions). Default true. */
   showToolbar?: boolean;
+  /**
+   * Built-in toolbar items to leave out, e.g. ['refresh', 'export']. Default: all are shown.
+   * Without the 'filters' button the filter row is always open. Add your own buttons with `headerActions`.
+   */
+  hideTools?: ToolbarTool[];
   /** CSV export of the current page. Default true; the value is the file name without ".csv". */
   exportFileName?: string | false;
   emptyMessage?: string;

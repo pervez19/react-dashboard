@@ -107,6 +107,31 @@ describe('Report', () => {
     expect(screen.queryByRole('button', { name: 'Create partner' })).not.toBeInTheDocument();
   });
 
+  it('leaves out the tools in hideTools and adds custom icon buttons', async () => {
+    const onPrint = jest.fn();
+    const config: ReportConfig<Row> = {
+      ...baseConfig(fakeFetch()),
+      search: {},
+      filters: [{ key: 'name', label: 'Name filter', type: 'text' }],
+      headerActions: [{ key: 'print', label: 'Print', icon: <svg />, variant: 'icon', onClick: onPrint }],
+    };
+    const tools = ['Filters', 'List view', 'Grid view', 'Refresh', 'Columns', 'Export CSV'];
+
+    const { unmount } = renderReport(config);
+    await screen.findByText('Acme Foundation');
+    tools.forEach((name) => expect(screen.getByRole('button', { name })).toBeInTheDocument());
+    expect(screen.getByRole('textbox', { name: 'Search' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Print' }));
+    expect(onPrint).toHaveBeenCalledTimes(1);
+    unmount();
+
+    renderReport({ ...config, hideTools: ['search', 'filters', 'view', 'refresh', 'columns', 'export'] });
+    await screen.findByText('Acme Foundation');
+    tools.forEach((name) => expect(screen.queryByRole('button', { name })).not.toBeInTheDocument());
+    expect(screen.queryByRole('textbox', { name: 'Search' })).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Name filter' })).toBeVisible(); // still reachable without its button
+  });
+
   it('does not open the row when a control in a custom cell is clicked', async () => {
     const onView = jest.fn();
     const onToggle = jest.fn();

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import {
-  Badge, Box, Checkbox, IconButton, InputAdornment, ListItemText, Menu, MenuItem, Stack, TextField, Typography,
+  Badge, Box, Checkbox, IconButton, InputAdornment, ListItemText, Menu, MenuItem, Stack, TextField, Typography
 } from '@mui/material';
-import SearchIcon from '@mui/icons-material/Search';
+import { MagnifyingGlass as SearchIcon } from '@phosphor-icons/react';
 import ClearIcon from '@mui/icons-material/Close';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import FilterListIcon from '@mui/icons-material/FilterList';
@@ -33,16 +33,18 @@ interface ReportToolbarProps<T> {
   search: string;
   onSearch: (value: string) => void;
 
-  hasFilters: boolean;
+  showFilters: boolean;
   activeFilterCount: number;
   filtersOpen: boolean;
   onToggleFilters: () => void;
 
+  showColumns: boolean;
   columns: ReportColumn<T>[];
   hiddenKeys: string[];
   onToggleColumn: (key: string) => void;
 
-  onRefresh: () => void;
+  /** Refresh and Export: no handler, no button. */
+  onRefresh?: () => void;
   onExport?: () => void;
   headerActions: HeaderAction[];
 
@@ -63,7 +65,8 @@ export function ReportToolbar<T>(props: ReportToolbarProps<T>) {
   };
   const [columnMenu, setColumnMenu] = useState<HTMLElement | null>(null);
 
-
+  const iconActions = props.headerActions.filter((a) => a.variant === 'icon');
+  const buttonActions = props.headerActions.filter((a) => a.variant !== 'icon');
   const visibleCount = columns.length - hiddenKeys.length;
 
   return (
@@ -109,11 +112,11 @@ export function ReportToolbar<T>(props: ReportToolbarProps<T>) {
                 },
               }}
               fullWidth={false}
-              sx={{ width: { xs: '100%', sm: 220 }, '& .MuiOutlinedInput-root': { bgcolor: 'background.paper' } }}
+              sx={{ width: { xs: '100%', sm: 220 }, '& .MuiOutlinedInput-root': { bgcolor: 'background.paper', pl: 1.25 } }}
             />
           )}
 
-          {props.hasFilters && (
+          {props.showFilters && (
             <TooltipPopup content="Filters">
               <IconButton aria-label="Filters" aria-expanded={props.filtersOpen} onClick={props.onToggleFilters} sx={toolSx}>
                 <Badge color="primary" badgeContent={props.activeFilterCount}>
@@ -138,19 +141,29 @@ export function ReportToolbar<T>(props: ReportToolbarProps<T>) {
               </TooltipPopup>
             </>
           )}
-          <TooltipPopup content="Refresh">
-            <IconButton aria-label="Refresh" onClick={props.onRefresh} sx={toolSx}><RefreshIcon fontSize="small" /></IconButton>
-          </TooltipPopup>
-          <TooltipPopup content="Columns">
-            <IconButton aria-label="Columns" onClick={(e) => setColumnMenu(e.currentTarget)} sx={toolSx}><ViewColumnIcon fontSize="small" /></IconButton>
-          </TooltipPopup>
+          {props.onRefresh && (
+            <TooltipPopup content="Refresh">
+              <IconButton aria-label="Refresh" onClick={props.onRefresh} sx={toolSx}><RefreshIcon fontSize="small" /></IconButton>
+            </TooltipPopup>
+          )}
+          {props.showColumns && (
+            <TooltipPopup content="Columns">
+              <IconButton aria-label="Columns" onClick={(e) => setColumnMenu(e.currentTarget)} sx={toolSx}><ViewColumnIcon fontSize="small" /></IconButton>
+            </TooltipPopup>
+          )}
           {props.onExport && (
             <TooltipPopup content="Export CSV">
               <IconButton aria-label="Export CSV" onClick={props.onExport} sx={toolSx}><DownloadIcon fontSize="small" /></IconButton>
             </TooltipPopup>
           )}
 
-          {props.headerActions.map((action) => (
+          {iconActions.map((action) => (
+            <TooltipPopup key={action.key} content={action.label}>
+              <IconButton aria-label={action.label} onClick={action.onClick} sx={{ ...toolSx, '& svg': { fontSize: 20 } }}>{action.icon}</IconButton>
+            </TooltipPopup>
+          ))}
+
+          {buttonActions.map((action) => (
             <Button
               key={action.key}
               kind={action.variant === 'outlined' ? ButtonType.SECONDARY : action.variant === 'text' ? ButtonType.TEXT : ButtonType.PRIMARY}

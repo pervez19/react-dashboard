@@ -43,7 +43,7 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 5173,
     allowedHosts: [
-        'provided-payments-smaller-gardens.trycloudflare.com'
+        'stopping-menu-date-exhibition.trycloudflare.com'
     ],
   },
   build: {
