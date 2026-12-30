@@ -6,6 +6,9 @@ import PartnersIcon from '@mui/icons-material/GroupsOutlined';
 import ProjectsIcon from '@mui/icons-material/WorkOutlineOutlined';
 import AssignmentsIcon from '@mui/icons-material/AssignmentTurnedInOutlined';
 import AuditIcon from '@mui/icons-material/HistoryOutlined';
+import UsersIcon from '@mui/icons-material/ManageAccountsOutlined';
+import RolesIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
+import PermissionsIcon from '@mui/icons-material/VpnKeyOutlined';
 import { SideMenu, SIDE_MENU_WIDTH } from '../core/components/SideMenu/SideMenu';
 import { ContentSkeleton } from '../core/components/Skeleton/Skeleton';
 import { PAGE_PADDING, ROUTES } from '../core/constants/appConstants';
@@ -18,6 +21,9 @@ const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Projects', to: ROUTES.PROJECTS, icon: <ProjectsIcon />, permissions: [PERMISSIONS.READ_PROJECTS] },
   { label: 'Assignments', to: ROUTES.ASSIGNMENTS, icon: <AssignmentsIcon />, permissions: [PERMISSIONS.READ_PARTNER_PROJECTS] },
   { label: 'Audit Logs', to: ROUTES.AUDIT_LOGS, icon: <AuditIcon />, permissions: [PERMISSIONS.READ_AUDIT_LOGS] },
+  { label: 'Users', to: ROUTES.USERS, icon: <UsersIcon />, permissions: [PERMISSIONS.READ_USERS] },
+  { label: 'Roles', to: ROUTES.ROLES, icon: <RolesIcon />, permissions: [PERMISSIONS.READ_ROLES] },
+  { label: 'Permissions', to: ROUTES.PERMISSIONS, icon: <PermissionsIcon />, permissions: [PERMISSIONS.READ_PERMISSIONS] },
 ];
 
 /** Signed-in area: the left side menu and the page. Rendered only behind AuthGuard. */

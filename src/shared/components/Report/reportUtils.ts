@@ -98,6 +98,20 @@ export function buildParams(options: {
   return params;
 }
 
+/**
+ * For APIs that filter on a moment (epoch milliseconds) instead of a calendar date: turns the days a `dateRange` filter
+ * sends as `keyFrom` / `keyTo` into the first and last millisecond of those days in the user's own time zone.
+ */
+export function dayRangeToEpoch(params: ReportParams, key: string): ReportParams {
+  const result = { ...params };
+  const from = params[`${key}From`];
+  const to = params[`${key}To`];
+  // Without a zone, "2026-12-30T00:00:00" is read as local time (a bare "2026-12-30" would be UTC).
+  if (from) result[`${key}From`] = new Date(`${from}T00:00:00`).getTime();
+  if (to) result[`${key}To`] = new Date(`${to}T23:59:59.999`).getTime();
+  return result;
+}
+
 /** Default response mapper: the fetch already returns a Page. Anything else is treated as empty. */
 export function defaultMapResponse<T>(body: unknown): Page<T> {
   const page = body as Partial<Page<T>> | null;

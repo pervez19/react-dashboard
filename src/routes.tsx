@@ -20,6 +20,13 @@ const ProjectFormPage = lazy(() => import('./features/projects/components/Projec
 const ProjectDetailsPage = lazy(() => import('./features/projects/components/ProjectDetailsPage'));
 const AssignmentListPage = lazy(() => import('./features/partner-projects/components/AssignmentListPage'));
 const AuditLogListPage = lazy(() => import('./features/audit-logs/components/AuditLogListPage'));
+const UserListPage = lazy(() => import('./features/users/components/UserListPage'));
+const UserFormPage = lazy(() => import('./features/users/components/UserFormPage'));
+const UserDetailsPage = lazy(() => import('./features/users/components/UserDetailsPage'));
+const RoleListPage = lazy(() => import('./features/roles/components/RoleListPage'));
+const RoleFormPage = lazy(() => import('./features/roles/components/RoleFormPage'));
+const RoleDetailsPage = lazy(() => import('./features/roles/components/RoleDetailsPage'));
+const PermissionListPage = lazy(() => import('./features/roles/components/PermissionListPage'));
 const NotFound = lazy(() => import('./core/components/NotFound/NotFound'));
 
 /** Each page needs its permission (the backend checks it again). */
@@ -40,6 +47,18 @@ const partnerOrganizationRoutes: RouteObject[] = [
   withPermission(PERMISSIONS.UPDATE_PROJECT, ROUTES.PROJECT_EDIT, <ProjectFormPage />),
   withPermission(PERMISSIONS.READ_PARTNER_PROJECTS, ROUTES.ASSIGNMENTS, <AssignmentListPage />),
   withPermission(PERMISSIONS.READ_AUDIT_LOGS, ROUTES.AUDIT_LOGS, <AuditLogListPage />),
+];
+
+const accessManagementRoutes: RouteObject[] = [
+  withPermission(PERMISSIONS.READ_USERS, ROUTES.USERS, <UserListPage />),
+  withPermission(PERMISSIONS.CREATE_USER, ROUTES.USER_NEW, <UserFormPage />),
+  withPermission(PERMISSIONS.READ_USER, ROUTES.USER_DETAILS, <UserDetailsPage />),
+  withPermission(PERMISSIONS.UPDATE_USER, ROUTES.USER_EDIT, <UserFormPage />),
+  withPermission(PERMISSIONS.READ_ROLES, ROUTES.ROLES, <RoleListPage />),
+  withPermission(PERMISSIONS.CREATE_ROLE, ROUTES.ROLE_NEW, <RoleFormPage />),
+  withPermission(PERMISSIONS.READ_ROLES, ROUTES.ROLE_DETAILS, <RoleDetailsPage />),
+  withPermission(PERMISSIONS.UPDATE_ROLE, ROUTES.ROLE_EDIT, <RoleFormPage />),
+  withPermission(PERMISSIONS.READ_PERMISSIONS, ROUTES.PERMISSIONS, <PermissionListPage />),
 ];
 
 export const routes: RouteObject[] = [
@@ -64,6 +83,7 @@ export const routes: RouteObject[] = [
         element: <DashboardLayout />,
         children: [
           ...partnerOrganizationRoutes,
+          ...accessManagementRoutes,
           {
             path: ROUTES.UNAUTHORIZED,
             element: (

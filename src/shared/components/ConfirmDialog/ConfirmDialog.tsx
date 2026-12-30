@@ -6,6 +6,7 @@ import { SOFT_BUTTON_TYPE } from '../../../core/constants/themeConstants';
 
 interface ConfirmDialogProps {
   open: boolean;
+  /** Line breaks are kept. */
   message: string;
   title?: string;
   confirmLabel?: string;
@@ -32,7 +33,7 @@ export function ConfirmDialog({
         </>
       }
     >
-      <Typography>{message}</Typography>
+      <Typography sx={{ whiteSpace: 'pre-line' }}>{message}</Typography>
     </Modal>
   );
 }

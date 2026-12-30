@@ -17,6 +17,15 @@ export const ROUTES = {
   PROJECT_EDIT: '/projects/:id/edit',
   ASSIGNMENTS: '/assignments',
   AUDIT_LOGS: '/audit-logs',
+  USERS: '/users',
+  USER_NEW: '/users/new',
+  USER_DETAILS: '/users/:id',
+  USER_EDIT: '/users/:id/edit',
+  ROLES: '/roles',
+  ROLE_NEW: '/roles/new',
+  ROLE_DETAILS: '/roles/:id',
+  ROLE_EDIT: '/roles/:id/edit',
+  PERMISSIONS: '/permissions',
 } as const;
 
 /** Padding of the page area (theme spacing units). Full-page reports cancel it so the table runs edge to edge. */

@@ -7,6 +7,10 @@ export const API_URLS = {
     LOGOUT: '/v1/auth/logout',
     ME: '/auth/me',
   },
+  // authentication-services
+  USERS: '/v1/users',
+  ROLES: '/v1/roles',
+  PERMISSIONS: '/v1/permissions',
   // partner-organization-service (see its API.md)
   PARTNERS: '/v1/partners',
   PROJECTS: '/v1/projects',

@@ -1,5 +1,5 @@
 /**
- * Permission values checked by partner-organization-service (see its API.md).
+ * Permission values checked by partner-organization-service (see its API.md) and authentication-services.
  * They arrive in the access token's `authorities` claim. A Super Admin passes every check.
  */
 export const PERMISSIONS = {
@@ -20,4 +20,16 @@ export const PERMISSIONS = {
 
   READ_PARTNER_DASHBOARD: 'read-partner-dashboard',
   READ_AUDIT_LOGS: 'read-audit-logs',
+
+  READ_USERS: 'read-users',
+  READ_USER: 'read-user',
+  CREATE_USER: 'create-user',
+  UPDATE_USER: 'update-user',
+  DELETE_USER: 'delete-user',
+  READ_ROLES: 'read-roles',
+  CREATE_ROLE: 'create-role',
+  UPDATE_ROLE: 'update-role',
+  DELETE_ROLE: 'delete-role',
+  ASSIGN_ROLE_PERMISSIONS: 'assign-role-permissions',
+  READ_PERMISSIONS: 'read-permissions',
 } as const;

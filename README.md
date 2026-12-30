@@ -110,6 +110,8 @@ only be sent to the API. The web server should also send the header `Content-Sec
 |   |   |-- components
 |   |   |   |-- Button
 |   |   |   |   `-- Button.tsx
+|   |   |   |-- Switch
+|   |   |   |   `-- Switch.tsx
 |   |   |   |-- Modal
 |   |   |   |   `-- Modal.tsx
 |   |   |   |-- EmptyState
@@ -137,6 +139,8 @@ only be sent to the API. The web server should also send the header `Content-Sec
 |   |   |-- partners
 |   |   |-- projects
 |   |   |-- partner-projects            # assignments
+|   |   |-- users                       # users, their roles and effective permissions
+|   |   |-- roles                       # roles, role permissions, permission catalogue
 |   |   `-- audit-logs                  # each: components / services / types
 |   |-- layouts
 |   |   |-- AuthLayout.tsx
@@ -150,6 +154,7 @@ only be sent to the API. The web server should also send the header `Content-Sec
 |   |   |   |-- Button.test.tsx
 |   |   |   |-- Notification.test.tsx
 |   |   |   |-- SideMenu.test.tsx
+|   |   |   |-- Switch.test.tsx
 |   |   |   `-- TooltipPopup.test.tsx
 |   |   |-- guards
 |   |   |   `-- guards.test.tsx
@@ -206,7 +211,7 @@ Differences from the originally requested structure:
 
 ```
 src/core        infrastructure: guards, interceptors, services, models, enums, constants, utils, providers, app-chrome components
-src/shared      reusable UI (Button, Modal, EmptyState, FormField, PageHeader, Report), hooks, types
+src/shared      reusable UI (Button, Switch, Modal, EmptyState, FormField, PageHeader, Report), hooks, types
 src/features    auth and the Partner Organization modules: components, services, types
 src/layouts     AuthLayout (login, register), DashboardLayout (side menu + page)
 src/store       Redux store + auth slice
@@ -215,7 +220,7 @@ assets/styles   global CSS (MUI's theme handles component styling)
 ```
 
 **Pages:** the base URL `/` is the login page; guests can open only `/` and `/register`, every other URL redirects to login. After sign-in the
-user lands on `/dashboard`. Report pages (Partners, Projects, Assignments, Audit Logs) all have one `PageHeader`
+user lands on `/dashboard`. Report pages (Partners, Projects, Assignments, Audit Logs, Users, Roles, Permissions) all have one `PageHeader`
 (title + short description) followed by a `Report` (search, filters, actions, table).
 
 Notifications live in `notificationService`, a small framework-free queue. Interceptors can notify without React,

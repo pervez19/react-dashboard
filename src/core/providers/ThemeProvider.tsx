@@ -25,6 +25,12 @@ function GlossyCheckbox({ mark }: { mark?: ReactNode }) {
   );
 }
 
+/** The switch slides and fades at the same speed; no movement for people who turned animations off. */
+const switchTransition = (property: string) => ({
+  transition: `${property} 250ms cubic-bezier(0.4, 0, 0.2, 1)`,
+  '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+});
+
 // Material Design 3-ish defaults; light/dark follow the OS and can be toggled (theme switch in the SideMenu).
 const theme = createTheme({
   cssVariables: { colorSchemeSelector: 'class' },
@@ -110,6 +116,38 @@ const theme = createTheme({
             indeterminateIcon: <GlossyCheckbox mark={<RemoveIcon />} />,
           },
           styleOverrides: { root: { '&.Mui-disabled': { opacity: 0.5 } } },
+        }
+      : {},
+    // Same look as the primary button when on. Off: MUI's normal switch.
+    MuiSwitch: USE_GLOSSY_THEME
+      ? {
+          defaultProps: { disableRipple: true },
+          styleOverrides: {
+            root: { width: 36, height: 20, padding: 0, overflow: 'visible' },
+            thumb: { width: 16, height: 16, backgroundColor: '#fff', boxShadow: '0 1px 2px #0006' },
+            track: {
+              position: 'relative',
+              ...switchTransition('background-color'),
+              borderRadius: 10,
+              opacity: 1,
+              backgroundColor: 'rgba(var(--mui-palette-common-onBackgroundChannel) / 0.45)',
+              boxShadow: SOFT_PRESSED_SHADOW,
+              // The "on" look is its own layer that fades in, because a gradient itself cannot be animated.
+              '&::before': {
+                content: '""', position: 'absolute', inset: 0, borderRadius: 'inherit', opacity: 0,
+                backgroundImage: BUTTON_GRADIENT, boxShadow: BUTTON_SHADOW, ...switchTransition('opacity'),
+              },
+            },
+            switchBase: {
+              ...switchTransition('transform'),
+              padding: 2,
+              '&:hover, &.Mui-checked:hover': { backgroundColor: 'transparent' },
+              '&.Mui-checked': { transform: 'translateX(16px)' },
+              '&.Mui-checked + .MuiSwitch-track': { opacity: 1, '&::before': { opacity: 1 } },
+              '&.Mui-focusVisible + .MuiSwitch-track': { outline: '2px solid var(--mui-palette-primary-main)', outlineOffset: 2 },
+              '&.Mui-disabled + .MuiSwitch-track': { opacity: 0.45, boxShadow: 'none', '&::before': { boxShadow: 'none' } },
+            },
+          },
         }
       : {},
     MuiPaginationItem: {
