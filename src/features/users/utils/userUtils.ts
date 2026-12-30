@@ -5,7 +5,7 @@ import type { ManagedUser } from '../types/userTypes';
 const ROLE_TYPE_LABELS: Record<RoleCode, string> = {
   ROLE_SUPER_ADMIN: 'Super Admin',
   ROLE_ADMIN: 'Admin',
-  ROLE_MODERATOR: 'Moderator',
+  ROLE_CUSTOM: 'Custom role',
 };
 
 /** The user's roles with their names; a role missing from `roles` (not loaded or not readable) is named by its type. */

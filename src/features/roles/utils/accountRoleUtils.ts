@@ -2,10 +2,7 @@ import type { AccountRole, RoleCode } from '../types/roleTypes';
 
 export const SUPER_ADMIN_CODE: RoleCode = 'ROLE_SUPER_ADMIN';
 
-/** The backend requires a type; this one grants nothing by itself, so a new role can do only what its permissions allow. */
-export const CUSTOM_ROLE_CODE: RoleCode = 'ROLE_MODERATOR';
-
-/** The roles that came with the account. They are shown, but never changed from this app. */
+/** The roles shared by all accounts. They are shown, but no account can change them. */
 export const isBuiltInRole = (role: AccountRole): boolean => role.isDefault || role.code === SUPER_ADMIN_CODE;
 
 /** "Add: A, B" and "Remove: C" on their own lines, for a confirmation; empty when nothing changed. */

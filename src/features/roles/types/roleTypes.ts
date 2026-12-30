@@ -1,5 +1,5 @@
-/** Fixed role types of authentication-services (RoleEnum). An account can have several roles of one type. */
-export type RoleCode = 'ROLE_SUPER_ADMIN' | 'ROLE_ADMIN' | 'ROLE_MODERATOR';
+/** Set by authentication-services (RoleEnum): two roles shared by all accounts; every role an account creates is ROLE_CUSTOM. */
+export type RoleCode = 'ROLE_SUPER_ADMIN' | 'ROLE_ADMIN' | 'ROLE_CUSTOM';
 
 /** A role of the signed-in user's account, as returned by /v1/roles. */
 export interface AccountRole {
@@ -7,7 +7,7 @@ export interface AccountRole {
   name: string;
   code: RoleCode;
   description: string | null;
-  /** Created by the backend together with the account. */
+  /** The Super Admin and Admin roles, shared by all accounts. */
   isDefault: boolean;
   /** Epoch milliseconds. Missing when only the role's type is known (see rolesOf). */
   createdAt?: number;
@@ -24,7 +24,6 @@ export interface Permission {
 /** Body of POST /v1/roles. */
 export interface CreateRoleRequest {
   name: string;
-  code: RoleCode;
   description: string | null;
 }
 

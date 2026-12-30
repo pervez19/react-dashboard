@@ -14,7 +14,7 @@ import { saveErrorMessage, textOrNull } from '../../../core/utils/formErrorUtils
 import { SOFT_BUTTON_TYPE } from '../../../core/constants/themeConstants';
 import { ROUTES } from '../../../core/constants/appConstants';
 import { roleService } from '../services/roleService';
-import { CUSTOM_ROLE_CODE, isBuiltInRole } from '../utils/accountRoleUtils';
+import { isBuiltInRole } from '../utils/accountRoleUtils';
 import type { AccountRole, RoleFormValues } from '../types/roleTypes';
 
 const schema: Schema<RoleFormValues> = {
@@ -66,7 +66,7 @@ function RoleForm({ role }: { role?: AccountRole }) {
         notificationService.success('Role updated.');
         navigate(from ?? detailsPath(role));
       } else {
-        const created = await roleService.create({ ...body, code: CUSTOM_ROLE_CODE });
+        const created = await roleService.create(body);
         notificationService.success('Role created. Now choose its permissions.');
         navigate(detailsPath(created));
       }

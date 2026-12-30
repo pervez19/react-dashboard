@@ -22,7 +22,7 @@ const BOB = { id: 3, name: 'Bob Brown', email: 'bob@example.com', roles: ['ROLE_
 export const ROLES = [
   { id: 10, name: 'Super Admin', code: 'ROLE_SUPER_ADMIN', description: null, isDefault: true },
   { id: 11, name: 'Office admin', code: 'ROLE_ADMIN', description: null, isDefault: true },
-  { id: 12, name: 'Editor', code: 'ROLE_MODERATOR', description: 'Edits partners', isDefault: false },
+  { id: 12, name: 'Editor', code: 'ROLE_CUSTOM', description: 'Edits partners', isDefault: false },
 ];
 const PERMISSION_ROWS = [
   { id: 21, name: 'Read users', value: 'read-users', description: null },

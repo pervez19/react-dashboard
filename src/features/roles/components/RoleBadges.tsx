@@ -5,7 +5,7 @@ import type { AccountRole, RoleCode } from '../types/roleTypes';
 const ROLE_COLORS: Record<RoleCode, ChipProps['color']> = {
   ROLE_SUPER_ADMIN: 'primary',
   ROLE_ADMIN: 'info',
-  ROLE_MODERATOR: 'default',
+  ROLE_CUSTOM: 'default',
 };
 
 export function RoleBadges({ roles }: { roles: AccountRole[] }) {

@@ -59,7 +59,7 @@ describe('Role & Permission Management pages', () => {
     await user.click(screen.getByRole('button', { name: 'Create role' }));
     expect(await screen.findByText('Permissions of this role', {}, SLOW)).toBeInTheDocument();
     const sent = app.calls.find((c) => c.method === 'post' && c.url === API_URLS.ROLES);
-    expect(body(sent)).toEqual({ name: 'Reviewer', description: null, code: 'ROLE_MODERATOR' });
+    expect(body(sent)).toEqual({ name: 'Reviewer', description: null });
   }, 30000);
 
   it('updates a role; an existing description cannot be cleared', async () => {

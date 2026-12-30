@@ -189,7 +189,7 @@ describe('User Management pages', () => {
 
   it('shows the effective permissions of all roles together, and which role gives each', async () => {
     const app = renderApp('/users/3', ADMIN, Role.ADMIN, (c) =>
-      c.url === `${API_URLS.USERS}/3` ? ok({ id: 3, name: 'Bob Brown', email: 'bob@example.com', roles: ['ROLE_ADMIN', 'ROLE_MODERATOR'], roleIds: [11, 12], enabled: true, createdAt: 1734500000000 }) : server(c));
+      c.url === `${API_URLS.USERS}/3` ? ok({ id: 3, name: 'Bob Brown', email: 'bob@example.com', roles: ['ROLE_ADMIN', 'ROLE_CUSTOM'], roleIds: [11, 12], enabled: true, createdAt: 1734500000000 }) : server(c));
     cleanup = app.cleanup;
     expect(await screen.findByText('From Office admin, Editor', {}, SLOW)).toBeInTheDocument(); // Read users
     expect(screen.getByText('From Office admin')).toBeInTheDocument(); // Read user
