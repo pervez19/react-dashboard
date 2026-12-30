@@ -195,12 +195,14 @@ export function ReportTable<T extends ReportRow>(props: ReportTableProps<T>) {
 
   return (
     <Box sx={props.fill ? { flex: 1, display: 'flex', flexDirection: 'column' } : undefined}>
-      {/* Wide tables scroll sideways on small screens instead of squeezing the columns. */}
-      <TableContainer sx={{ overflowX: 'auto' }}>
+      {/* Report's data area scrolls, both ways; a second scroll box here would stop the headings from sticking. */}
+      <TableContainer sx={{ overflow: 'visible' }}>
         <Table
           size="small"
           sx={{
             minWidth: 640,
+            borderCollapse: 'separate', // collapsed borders would scroll away from the sticky headings
+            '& thead': { position: 'sticky', top: 0, zIndex: 2, bgcolor: 'background.paper' },
             '& td, & th': { borderColor: 'divider' },
             '& td': { py: 0.75, fontSize: 13 },
             // Same row height on every table: a row with action buttons (30px button + 12px padding + 1px border).

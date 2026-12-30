@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Box, Collapse, LinearProgress, MenuItem, Pagination, Paper, Stack, TextField, Typography, type SxProps, type Theme } from '@mui/material';
 import { FULL_BLEED, PAGE_PADDING } from '../../../core/constants/appConstants';
 import { useAuth } from '../../hooks/useAuth';
@@ -37,6 +37,12 @@ export function Report<T extends ReportRow>({ config }: { config: ReportConfig<T
 
   // A new page of data means a new set of rows: drop the old selection.
   useEffect(() => setSelectedIds([]), [report.rows]);
+
+  // Another page starts at its first row, not where the previous one was scrolled to.
+  const dataRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (dataRef.current) dataRef.current.scrollTop = 0;
+  }, [report.page]);
 
   const allowed = (permission?: string) => !permission || hasPermission(permission);
   const showTool = (tool: ToolbarTool) => !config.hideTools?.includes(tool);
@@ -91,16 +97,33 @@ export function Report<T extends ReportRow>({ config }: { config: ReportConfig<T
   // whether it has rows or not: on a list page, and as the last section of a details page.
   const fill = { flex: 1, display: 'flex', flexDirection: 'column' };
   const { x, y } = PAGE_PADDING;
+  // Only the rows scroll. A list page is exactly as tall as the screen (minHeight: room for some rows on short screens);
+  // on a details page the table grows with its rows, up to the height of the screen.
+  const root: SxProps<Theme> = config.fullPage
+    ? { ...fill, flex: 'none', minHeight: { xs: 640, md: 480 }, height: (t) => ({ xs: `calc(100dvh - ${t.spacing(y.xs * 2)})`, md: `calc(100dvh - ${t.spacing(y.md * 2)})` }) }
+    : fill;
   const tableBox: SxProps<Theme> = config.fullPage
-    ? { ...fill, mx: FULL_BLEED.mx, mb: { xs: -y.xs, md: -y.md }, border: 0, borderRadius: 0 }
-    : { ...fill, overflow: 'hidden', mx: FULL_BLEED.mx, mb: { xs: -y.xs, md: -y.md }, borderLeft: 0, borderRight: 0, borderBottom: 0, borderRadius: 0 };
+    ? { ...fill, minHeight: 0, mx: FULL_BLEED.mx, mb: { xs: -y.xs, md: -y.md }, border: 0, borderRadius: 0 }
+    : { ...fill, flex: '1 0 auto', maxHeight: '100dvh', overflow: 'hidden', mx: FULL_BLEED.mx, mb: { xs: -y.xs, md: -y.md }, borderLeft: 0, borderRight: 0, borderBottom: 0, borderRadius: 0 };
+  // Thin scrollbar, visible only while the mouse (or keyboard focus) is in the table. Its space is always reserved,
+  // so the columns stay where they are when it appears.
+  const dataBox: SxProps<Theme> = {
+    ...fill,
+    flex: '1 1 auto',
+    minHeight: 0,
+    overflow: 'auto',
+    scrollbarWidth: 'thin',
+    scrollbarGutter: 'stable',
+    scrollbarColor: 'transparent transparent',
+    '&:hover, &:focus-within': { scrollbarColor: (t) => `${(t.vars ?? t).palette.text.disabled} transparent` },
+  };
   const gutter = x;
 
   const from = report.total === 0 ? 0 : report.page * report.size + 1;
   const to = Math.min((report.page + 1) * report.size, report.total);
 
   return (
-    <Stack spacing={1.5} useFlexGap sx={fill}>
+    <Stack spacing={1.5} useFlexGap sx={root}>
       {(config.showToolbar ?? true) && (
         <ReportToolbar
           title={config.title}
@@ -134,58 +157,60 @@ export function Report<T extends ReportRow>({ config }: { config: ReportConfig<T
 
       <Paper variant="outlined" sx={tableBox}>
         {config.filters && config.filters.length > 0 && (
-          <Collapse in={filtersOpen || !showTool('filters')}>
+          <Collapse in={filtersOpen || !showTool('filters')} sx={{ flexShrink: 0 }}>
             <ReportFilters filters={config.filters} applied={report.filters} onApply={report.setFilters} gutter={gutter} />
           </Collapse>
         )}
 
         {/* Thin bar while a new page loads over the old rows; same height when idle so nothing jumps. */}
-        <Box sx={{ height: 4 }}>
+        <Box sx={{ height: 4, flexShrink: 0 }}>
           {report.loading && report.rows.length > 0 && <LinearProgress aria-label="Loading" />}
         </Box>
 
-        {view === 'grid' ? (
-          <ReportGrid
-            columns={visibleColumns}
-            rows={report.rows}
-            loading={report.loading}
-            error={report.error}
-            onRetry={report.reload}
-            emptyMessage={config.emptyMessage}
-            rowActions={rowActions}
-            onRowAction={(action, row) => ask(action.confirm, () => action.onClick(row))}
-            onRowClick={onRowClick}
-            fill
-            skeletonCount={report.paginate ? report.size : 10}
-            gutter={gutter}
-            renderCard={config.gridView ? config.gridView.renderCard : undefined}
-          />
-        ) : (
-          <ReportTable
-            columns={visibleColumns}
-            rows={report.rows}
-            loading={report.loading}
-            error={report.error}
-            onRetry={report.reload}
-            emptyMessage={config.emptyMessage}
-            sort={report.sort}
-            onSort={report.setSort}
-            selectable={selectable}
-            selectedIds={selectedIds}
-            onSelectionChange={setSelectedIds}
-            rowActions={rowActions}
-            onRowAction={(action, row) => ask(action.confirm, () => action.onClick(row))}
-            onRowClick={onRowClick}
-            bulkActions={bulkActions}
-            onBulkAction={(action) => {
-              const rows = report.rows.filter((row) => selectedIds.includes(row.id));
-              ask(action.confirm, () => action.onClick(rows));
-            }}
-            fill
-            skeletonRowCount={report.paginate ? report.size : 10}
-            gutter={gutter}
-          />
-        )}
+        <Box ref={dataRef} sx={dataBox}>
+          {view === 'grid' ? (
+            <ReportGrid
+              columns={visibleColumns}
+              rows={report.rows}
+              loading={report.loading}
+              error={report.error}
+              onRetry={report.reload}
+              emptyMessage={config.emptyMessage}
+              rowActions={rowActions}
+              onRowAction={(action, row) => ask(action.confirm, () => action.onClick(row))}
+              onRowClick={onRowClick}
+              fill
+              skeletonCount={report.paginate ? report.size : 10}
+              gutter={gutter}
+              renderCard={config.gridView ? config.gridView.renderCard : undefined}
+            />
+          ) : (
+            <ReportTable
+              columns={visibleColumns}
+              rows={report.rows}
+              loading={report.loading}
+              error={report.error}
+              onRetry={report.reload}
+              emptyMessage={config.emptyMessage}
+              sort={report.sort}
+              onSort={report.setSort}
+              selectable={selectable}
+              selectedIds={selectedIds}
+              onSelectionChange={setSelectedIds}
+              rowActions={rowActions}
+              onRowAction={(action, row) => ask(action.confirm, () => action.onClick(row))}
+              onRowClick={onRowClick}
+              bulkActions={bulkActions}
+              onBulkAction={(action) => {
+                const rows = report.rows.filter((row) => selectedIds.includes(row.id));
+                ask(action.confirm, () => action.onClick(rows));
+              }}
+              fill
+              skeletonRowCount={report.paginate ? report.size : 10}
+              gutter={gutter}
+            />
+          )}
+        </Box>
 
         {report.paginate && (
           <Stack
@@ -193,7 +218,7 @@ export function Report<T extends ReportRow>({ config }: { config: ReportConfig<T
             spacing={2}
             justifyContent="space-between"
             alignItems="center"
-            sx={{ px: gutter, py: 0.75, borderTop: 1, borderColor: 'divider' }}
+            sx={{ flexShrink: 0, px: gutter, py: 0.75, borderTop: 1, borderColor: 'divider' }}
           >
             <Typography variant="body2" color="text.secondary">
               Showing {from}–{to} of {report.total}
