@@ -107,6 +107,17 @@ describe('Report', () => {
     expect(screen.queryByRole('button', { name: 'Create partner' })).not.toBeInTheDocument();
   });
 
+  it('shows the export button only with the export permission of the list', async () => {
+    const config = { ...baseConfig(fakeFetch()), exportPermission: 'export-partners' };
+    const { unmount } = renderReport(config, ['read-partners', 'export-projects']);
+    await screen.findByText('Acme Foundation');
+    expect(screen.queryByRole('button', { name: 'Export CSV' })).not.toBeInTheDocument();
+    unmount();
+
+    renderReport(config, ['export-partners']);
+    expect(await screen.findByRole('button', { name: 'Export CSV' })).toBeInTheDocument();
+  });
+
   it('leaves out the tools in hideTools and adds custom icon buttons', async () => {
     const onPrint = jest.fn();
     const config: ReportConfig<Row> = {

@@ -27,6 +27,7 @@ export default function PartnerListPage() {
     search: { placeholder: 'Search name, code, email, contact...' },
     defaultSort: { sortBy: 'createdAt', sortDirection: 'DESC' },
     exportFileName: 'partners',
+    exportPermission: PERMISSIONS.EXPORT_PARTNERS,
     filters: [
       { key: 'status', label: 'Status', type: 'select', icon: <StatusIcon />, options: enumOptions(PARTNER_STATUSES) },
       { key: 'organizationType', label: 'Organization type', type: 'select', icon: <OrgTypeIcon />, options: enumOptions(ORGANIZATION_TYPES) },

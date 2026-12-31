@@ -71,6 +71,7 @@ export function AssignmentReport({ partner, project, title, description, fullPag
     search: { placeholder: partner ? 'Search projects...' : project ? 'Search partners...' : 'Search partner or project...' },
     defaultSort: { sortBy: 'assignedDate', sortDirection: 'DESC' },
     exportFileName: 'partner-project-assignments',
+    exportPermission: PERMISSIONS.EXPORT_PARTNER_PROJECTS,
     filters,
     columns: [
       ...(partner ? [] : partnerColumns),

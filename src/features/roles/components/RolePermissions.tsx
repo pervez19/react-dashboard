@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Alert, Stack, Typography } from '@mui/material';
 import { Button } from '../../../shared/components/Button/Button';
-import { CheckboxList } from '../../../shared/components/CheckboxList/CheckboxList';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog/ConfirmDialog';
 import { EmptyState } from '../../../shared/components/EmptyState/EmptyState';
 import { LinesSkeleton } from '../../../core/components/Skeleton/Skeleton';
@@ -15,6 +14,7 @@ import { roleService } from '../services/roleService';
 import { describeChanges, isBuiltInRole } from '../utils/accountRoleUtils';
 import type { AccountRole, Permission } from '../types/roleTypes';
 import { PermissionGrid } from './PermissionGrid';
+import { PermissionPicker } from './PermissionPicker';
 
 /** The permissions of a role: editable for custom roles, for users who may assign permissions. */
 export function RolePermissions({ role }: { role: AccountRole }) {
@@ -44,17 +44,9 @@ export function RolePermissions({ role }: { role: AccountRole }) {
 
   const assignedIds = assigned.map((permission) => permission.id);
   const selectedIds = draftIds ?? assignedIds;
-  const isAssigned = (permission: Permission) => assignedIds.includes(permission.id);
-  // What the role already has comes first, so it is visible without scrolling.
-  const ordered = [...permissions.filter(isAssigned), ...permissions.filter((permission) => !isAssigned(permission))];
+  // Nobody can hand out more than they have themselves (the backend checks this too).
+  const isLocked = (permission: Permission) => !assignedIds.includes(permission.id) && !hasPermission(permission.value);
   const changes = describeChanges(permissions, assignedIds, selectedIds);
-
-  const toItem = (permission: Permission) => {
-    // Nobody can hand out more than they have themselves (the backend checks this too).
-    const locked = !isAssigned(permission) && !hasPermission(permission.value);
-    const description = locked ? 'You can only give permissions that you have yourself.' : permission.description || permission.value;
-    return { id: permission.id, label: permission.name, description, disabled: locked };
-  };
 
   const save = async () => {
     setSaving(true);
@@ -76,7 +68,7 @@ export function RolePermissions({ role }: { role: AccountRole }) {
       <Typography variant="body2" color="text.secondary">
         {selectedIds.length} of {permissions.length} selected. Changes apply to everyone with this role.
       </Typography>
-      <CheckboxList label="Permissions" items={ordered.map(toItem)} selected={selectedIds} onChange={setDraftIds} />
+      <PermissionPicker permissions={permissions} selected={selectedIds} onChange={setDraftIds} isLocked={isLocked} />
       <Stack direction="row" spacing={1} justifyContent="flex-end">
         <Button kind={SOFT_BUTTON_TYPE} onClick={() => setDraftIds(null)} disabled={!changes}>Discard changes</Button>
         <Button onClick={() => setConfirming(true)} disabled={!changes}>Save permissions</Button>

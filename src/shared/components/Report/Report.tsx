@@ -144,7 +144,7 @@ export function Report<T extends ReportRow>({ config }: { config: ReportConfig<T
             setHiddenKeys((keys) => (keys.includes(key) ? keys.filter((k) => k !== key) : [...keys, key]))
           }
           onRefresh={showTool('refresh') ? report.reload : undefined}
-          onExport={showTool('export') && config.exportFileName !== false ? exportCsv : undefined}
+          onExport={showTool('export') && config.exportFileName !== false && allowed(config.exportPermission) ? exportCsv : undefined}
           headerActions={headerActions}
           view={view}
           showViewToggle={showTool('view') && config.gridView !== false}

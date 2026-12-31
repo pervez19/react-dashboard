@@ -24,7 +24,7 @@ export const ROLES = [
   { id: 11, name: 'Office admin', code: 'ROLE_ADMIN', description: null, isDefault: true },
   { id: 12, name: 'Editor', code: 'ROLE_CUSTOM', description: 'Edits partners', isDefault: false },
 ];
-const PERMISSION_ROWS = [
+export const PERMISSION_ROWS = [
   { id: 21, name: 'Read users', value: 'read-users', description: null },
   { id: 22, name: 'Read user', value: 'read-user', description: null },
   { id: 23, name: 'Delete partner', value: 'delete-partner', description: null },

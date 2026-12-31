@@ -32,4 +32,13 @@ export const PERMISSIONS = {
   DELETE_ROLE: 'delete-role',
   ASSIGN_ROLE_PERMISSIONS: 'assign-role-permissions',
   READ_PERMISSIONS: 'read-permissions',
+
+  // "Export CSV" button of each list. Checked only here: the file is made in the browser from rows the user can read.
+  EXPORT_PARTNERS: 'export-partners',
+  EXPORT_PROJECTS: 'export-projects',
+  EXPORT_PARTNER_PROJECTS: 'export-partner-projects',
+  EXPORT_AUDIT_LOGS: 'export-audit-logs',
+  EXPORT_USERS: 'export-users',
+  EXPORT_ROLES: 'export-roles',
+  EXPORT_PERMISSIONS: 'export-permissions',
 } as const;

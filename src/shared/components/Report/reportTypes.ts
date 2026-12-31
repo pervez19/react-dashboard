@@ -152,6 +152,8 @@ export interface ReportConfig<T extends ReportRow> {
   hideTools?: ToolbarTool[];
   /** CSV export of the current page. Default true; the value is the file name without ".csv". */
   exportFileName?: string | false;
+  /** Permission needed to see the export button. */
+  exportPermission?: string;
   emptyMessage?: string;
   /** Change this number to make the table reload (e.g. after a dialog saved something). */
   reloadKey?: number;

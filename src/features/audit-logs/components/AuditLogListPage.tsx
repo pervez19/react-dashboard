@@ -6,6 +6,7 @@ import ActionIcon from '@mui/icons-material/BoltOutlined';
 import RecordIdIcon from '@mui/icons-material/TagOutlined';
 import { Report, enumOptions, humanize, type ReportConfig } from '../../../shared/components/Report';
 import { Modal } from '../../../shared/components/Modal/Modal';
+import { PERMISSIONS } from '../../../core/constants/permissions';
 import { auditLogService } from '../services/auditLogService';
 import { AUDIT_ACTIONS, AUDIT_ENTITY_TYPES, type AuditLog } from '../types/auditLogTypes';
 
@@ -42,6 +43,7 @@ export default function AuditLogListPage() {
     search: { placeholder: 'Search by user email...' },
     defaultSort: { sortBy: 'performedAt', sortDirection: 'DESC' },
     exportFileName: 'audit-logs',
+    exportPermission: PERMISSIONS.EXPORT_AUDIT_LOGS,
     filters: [
       { key: 'entityType', label: 'Record type', type: 'select', icon: <RecordTypeIcon />, options: enumOptions(AUDIT_ENTITY_TYPES) },
       { key: 'action', label: 'Action', type: 'select', icon: <ActionIcon />, options: enumOptions(AUDIT_ACTIONS) },

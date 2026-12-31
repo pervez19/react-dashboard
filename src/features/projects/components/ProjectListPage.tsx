@@ -45,6 +45,7 @@ export default function ProjectListPage() {
     search: { placeholder: 'Search name or code...' },
     defaultSort: { sortBy: 'createdAt', sortDirection: 'DESC' },
     exportFileName: 'projects',
+    exportPermission: PERMISSIONS.EXPORT_PROJECTS,
     filters: [
       { key: 'status', label: 'Status', type: 'select', icon: <StatusIcon />, options: enumOptions(PROJECT_STATUSES) },
       { key: 'startDate', label: 'Start date', type: 'dateRange' }, // sends startDateFrom / startDateTo

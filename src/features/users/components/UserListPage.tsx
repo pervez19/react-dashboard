@@ -53,6 +53,7 @@ export default function UserListPage() {
     search: { placeholder: 'Search name or email...' },
     defaultSort: { sortBy: 'createdAt', sortDirection: 'DESC' },
     exportFileName: 'users',
+    exportPermission: PERMISSIONS.EXPORT_USERS,
     filters: canReadRoles ? [createdFilter, statusFilter, roleFilter] : [createdFilter, statusFilter],
     columns: [
       {

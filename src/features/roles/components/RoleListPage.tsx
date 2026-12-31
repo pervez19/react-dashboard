@@ -27,6 +27,7 @@ export default function RoleListPage() {
     search: { placeholder: 'Search name or description...' },
     defaultSort: { sortBy: 'name', sortDirection: 'ASC' },
     exportFileName: 'roles',
+    exportPermission: PERMISSIONS.EXPORT_ROLES,
     filters: [
       { key: 'createdAt', label: 'Created', type: 'dateRange' },
       {

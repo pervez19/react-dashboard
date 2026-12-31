@@ -4,7 +4,7 @@ import { notificationService } from '../../core/services/notificationService';
 import { API_URLS } from '../../core/constants/apiUrls';
 import { ROUTES } from '../../core/constants/appConstants';
 import { Role } from '../../core/enums/RoleEnum';
-import { ADMIN, SLOW, body, renderApp, server } from '../mocks/accessManagement';
+import { ADMIN, PERMISSION_ROWS, SLOW, body, ok, renderApp, server } from '../mocks/accessManagement';
 
 describe('Role & Permission Management pages', () => {
   let cleanup = () => {};
@@ -95,6 +95,25 @@ describe('Role & Permission Management pages', () => {
     const sent = app.calls.find((c) => c.method === 'put');
     expect(sent?.url).toBe(`${API_URLS.ROLES}/12/permissions`);
     expect(body(sent)).toEqual([22]);
+  }, 30000);
+
+  it('selects and clears a whole group, leaving out permissions the user lacks', async () => {
+    const extra = { id: 24, name: 'Export users', value: 'export-users', description: null };
+    const app = renderApp('/roles/12', ADMIN, Role.ADMIN, (c) => (c.url === API_URLS.PERMISSIONS ? ok([...PERMISSION_ROWS, extra]) : server(c)));
+    cleanup = app.cleanup;
+    const users = within(await screen.findByRole('group', { name: 'Users permissions' }, SLOW));
+    const all = users.getByRole('checkbox', { name: /^Users/ });
+    expect(all).toHaveAttribute('data-indeterminate', 'true'); // only Read users is assigned
+
+    await user.click(all);
+    expect(users.getByRole('checkbox', { name: /Read users/ })).toBeChecked();
+    expect(users.getByRole('checkbox', { name: /Read user\b/ })).toBeChecked();
+    expect(users.getByRole('checkbox', { name: /Export users/ })).not.toBeChecked(); // the user lacks export-users
+    expect(screen.getByRole('checkbox', { name: /^Partners/ })).toBeDisabled();
+
+    await user.click(all);
+    expect(users.getByRole('checkbox', { name: /Read users/ })).not.toBeChecked();
+    expect(users.getByRole('checkbox', { name: /Read user\b/ })).not.toBeChecked();
   }, 30000);
 
   it('shows permissions read-only to users who may not assign them', async () => {
