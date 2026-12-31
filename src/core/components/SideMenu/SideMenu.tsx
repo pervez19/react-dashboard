@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { Link as RouterLink, NavLink, matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { keyframes } from '@mui/material/styles';
-import { Avatar, Box, ButtonBase, Divider, ListItemIcon, Menu, MenuItem, Stack, Typography, useMediaQuery } from '@mui/material';
+import { Avatar, Backdrop, Box, ButtonBase, Divider, ListItemIcon, Menu, MenuItem, Stack, Typography, useMediaQuery } from '@mui/material';
 import BrandIcon from '@mui/icons-material/Handshake';
 import OpenIcon from '@mui/icons-material/ChevronRight';
 import DarkModeIcon from '@mui/icons-material/DarkModeOutlined';
@@ -9,6 +9,7 @@ import LightModeIcon from '@mui/icons-material/LightModeOutlined';
 import LogoutIcon from '@mui/icons-material/Logout';
 import { useAuth } from '../../../shared/hooks/useAuth';
 import { useTheme } from '../../../shared/hooks/useTheme';
+import { Skeleton } from '../Skeleton/Skeleton';
 import { TooltipPopup } from '../TooltipPopup/TooltipPopup';
 import { getInitials } from '../../utils/commonUtils';
 import { APP_NAME, ROUTES } from '../../constants/appConstants';
@@ -19,13 +20,14 @@ import type { NavGroup, NavItem } from '../../../shared/types/sharedTypes';
 export const SIDE_MENU_WIDTH = 52;
 const SUB_MENU_WIDTH = 220;
 const slideIn = keyframes({ from: { transform: 'translateX(-100%)' } });
-/** The open / close tab. Narrower than the page's side padding, so it covers neither the rail nor the page title. */
-const BUTTON_WIDTH = 14;
+/** The open / close tab. As wide as the page's side padding on phones, so it covers neither the rail nor the page title. */
+const BUTTON_WIDTH = 12;
 /** Its `left`: just outside the rail, or just inside the panel's right border. */
 const BUTTON_CLOSED_LEFT = SIDE_MENU_WIDTH;
 const BUTTON_OPEN_LEFT = SIDE_MENU_WIDTH + SUB_MENU_WIDTH - BUTTON_WIDTH - 1;
 const buttonSlideIn = keyframes({ from: { left: BUTTON_CLOSED_LEFT } });
 const fadeIn = keyframes({ from: { opacity: 0 } });
+const fadeOut = keyframes({ from: { opacity: 1, visibility: 'visible' }, to: { opacity: 0, visibility: 'hidden' } });
 /** Shared by everything that moves when the submenu opens or closes, so it moves as one piece. */
 const SLIDE_TIMING = '250ms cubic-bezier(0.4, 0, 0.2, 1)';
 
@@ -93,14 +95,15 @@ interface SubMenuPanelProps {
 /**
  * The pages of a submenu, in a panel that slides out from behind the rail, left to right, and moves the page content
  * to the right. The button in its header closes it; from the rail's edge it opens it again. Switching to another submenu
- * moves nothing: only the list fades to the new one. On phones there is no room beside the panel, so there it covers
- * the content and closes after choosing a page.
+ * moves nothing: only the list fades to the new one. On phones and tablets (below `md`) there is no room beside the
+ * panel, so there it covers the dimmed content and closes after choosing a page or tapping outside it.
  */
 function SubMenuPanel({ group, open, showButton, onToggle }: SubMenuPanelProps) {
-  const isPhone = useMediaQuery('(max-width:599.95px)');
+  const coversPage = useMediaQuery('(max-width:899.95px)'); // below the theme's `md`
 
   return (
     <>
+      <Backdrop open={coversPage && open} onClick={onToggle} sx={{ zIndex: (t) => t.zIndex.drawer - 2 }} />
       <Box
         id="sub-menu"
         component="nav"
@@ -110,6 +113,7 @@ function SubMenuPanel({ group, open, showButton, onToggle }: SubMenuPanelProps) 
           inset: `0 auto 0 ${SIDE_MENU_WIDTH}px`,
           zIndex: (t) => t.zIndex.drawer - 1, // below the rail, so it comes from behind it
           width: SUB_MENU_WIDTH,
+          maxWidth: `calc(100vw - ${SIDE_MENU_WIDTH}px)`,
           px: 1,
           overflowY: 'auto',
           bgcolor: 'background.default',
@@ -124,16 +128,16 @@ function SubMenuPanel({ group, open, showButton, onToggle }: SubMenuPanelProps) 
       >
         {/* The key restarts the fade for each submenu. */}
         <Box key={group.label} sx={{ animation: `${fadeIn} ${SLIDE_TIMING}`, '@media (prefers-reduced-motion: reduce)': { animation: 'none' } }}>
-          <Typography variant="subtitle2" component="h2" noWrap sx={{ mx: -1, mb: 1, pl: 2, pr: 6, lineHeight: '52px', borderBottom: 1, borderColor: 'divider' }}>
+          <Typography variant="subtitle2" component="h2" noWrap sx={{ mx: -1, mb: 1, pl: 2, pr: 3, lineHeight: '52px', borderBottom: 1, borderColor: 'divider' }}>
             {group.label}
           </Typography>
-          <Stack spacing={0.5}>
+          <Stack spacing={0.5} useFlexGap sx={{ position: 'relative' }}>
             {group.items.map((item) => (
               <ButtonBase
                 key={item.to}
                 component={NavLink}
                 to={item.to}
-                onClick={isPhone ? onToggle : undefined}
+                onClick={coversPage ? onToggle : undefined}
                 sx={{
                   height: 36, px: 1, gap: 1.5, justifyContent: 'flex-start', borderRadius: '4px', fontSize: 14, color: 'text.secondary',
                   '& svg': { fontSize: 20 },
@@ -145,6 +149,23 @@ function SubMenuPanel({ group, open, showButton, onToggle }: SubMenuPanelProps) 
                 {item.label}
               </ButtonBase>
             ))}
+            {/* Shimmering bars over the items for a moment when the submenu opens or changes. The items below work at once. */}
+            <Stack
+              aria-hidden
+              spacing={0.5}
+              sx={{
+                position: 'absolute', inset: 0, pointerEvents: 'none', bgcolor: 'background.default', opacity: 0, visibility: 'hidden',
+                animation: open ? `${fadeOut} 250ms ease-out 450ms backwards` : 'none',
+                '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+              }}
+            >
+              {group.items.map((item) => (
+                <Stack key={item.to} direction="row" alignItems="center" spacing={1.5} sx={{ height: 36, px: 1 }}>
+                  <Skeleton variant="circular" width={20} height={20} />
+                  <Skeleton variant="rounded" height={12} width={120} />
+                </Stack>
+              ))}
+            </Stack>
           </Stack>
         </Box>
       </Box>
@@ -171,7 +192,7 @@ function SubMenuPanel({ group, open, showButton, onToggle }: SubMenuPanelProps) 
               ? { borderRightWidth: 0, borderRadius: `${CONTROL_RADIUS} 0 0 ${CONTROL_RADIUS}` }
               : { borderLeftWidth: 0, borderRadius: `0 ${CONTROL_RADIUS} ${CONTROL_RADIUS} 0` }),
             '&:hover': { color: 'primary.main', borderColor: 'primary.main' },
-            '&::before': { content: '""', position: 'absolute', inset: '0 -5px' }, // easier to hit: 24px wide
+            '&::before': { content: '""', position: 'absolute', inset: '0 -6px' }, // easier to hit: 24px wide
             '& svg': { fontSize: 16, transform: open ? 'rotate(180deg)' : 'none' },
             // Moves together with the panel, in both directions.
             animation: open ? `${buttonSlideIn} ${SLIDE_TIMING}` : 'none',
@@ -352,7 +373,7 @@ export function SideMenu({ items }: { items: readonly (NavItem | NavGroup)[] }) 
         </Menu>
       </Stack>
       {/* Takes up the panel's width in the page, which moves the content. */}
-      <Box sx={{ flexShrink: 0, width: { xs: 0, sm: open ? SUB_MENU_WIDTH : 0 }, ...slide('width') }} />
+      <Box sx={{ flexShrink: 0, width: { xs: 0, md: open ? SUB_MENU_WIDTH : 0 }, ...slide('width') }} />
       {subMenu && <SubMenuPanel group={subMenu} open={open} showButton={!!activeGroup} onToggle={() => setSubMenuOpen(!open)} />}
     </>
   );

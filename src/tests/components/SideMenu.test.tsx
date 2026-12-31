@@ -182,6 +182,26 @@ describe('SideMenu', () => {
     expect(screen.getByRole('navigation', { name: 'Administration' })).toBe(panel);
   });
 
+  it('covers the page on small screens: closes after choosing a page or tapping outside', async () => {
+    const matchMedia = window.matchMedia;
+    window.matchMedia = (query) => ({ ...matchMedia(query), matches: query.includes('max-width') });
+    const entries = [{ label: 'Administration', icon: <svg />, items: [{ label: 'Users', to: '/users' }, { label: 'Roles', to: '/roles' }] }];
+    const { container } = render(
+      <Provider store={storeWithSession({ accessToken: 'at', user: makeUser() })}>
+        <MemoryRouter initialEntries={['/users']}><SideMenu items={entries} /></MemoryRouter>
+      </Provider>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Administration' }));
+    await userEvent.click(screen.getByRole('link', { name: 'Roles' }));
+    expect(screen.queryByRole('navigation', { name: 'Administration' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open submenu' }));
+    expect(screen.getByRole('navigation', { name: 'Administration' })).toBeInTheDocument();
+    await userEvent.click(container.querySelector('.MuiBackdrop-root')!);
+    expect(screen.queryByRole('navigation', { name: 'Administration' })).not.toBeInTheDocument();
+    window.matchMedia = matchMedia;
+  });
+
   it('shows the welcome page to every signed-in user, without any permission', async () => {
     const app = renderApp('/welcome', []);
     expect(await screen.findByText('Welcome, Ada Lovelace', {}, SLOW)).toBeInTheDocument();
