@@ -13,7 +13,7 @@ import { COLOR_COMBOS } from './colorCombos';
 export const USE_GLOSSY_THEME = true;
 
 /** The app's colours: 'navyPurple', 'graphiteBlue', 'forestTeal' or 'espressoCopper' (see colorCombos). */
-const COLOR_COMBO: keyof typeof COLOR_COMBOS = 'navyPurple';
+const COLOR_COMBO: keyof typeof COLOR_COMBOS = 'graphiteBlue';
 const COMBO = COLOR_COMBOS[COLOR_COMBO];
 
 /** The value when the glossy theme is on; otherwise undefined, so MUI / the component keeps its normal style. */
