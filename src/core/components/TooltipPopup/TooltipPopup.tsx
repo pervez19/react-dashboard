@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Tooltip, type TooltipProps } from '@mui/material';
-import { CONTROL_RADIUS } from '../../constants/themeConstants';
+import { CONTROL_RADIUS, TOOLTIP_COLORS } from '../../constants/themeConstants';
 
 interface TooltipPopupProps {
   content: ReactNode;
@@ -10,8 +10,6 @@ interface TooltipPopupProps {
   /** Default true. */
   arrow?: boolean;
 }
-
-const TOOLTIP_BG = '#222222';
 
 /** The app's tooltip: dark box with an arrow (side menu, table row actions). */
 export function TooltipPopup({ content, children, placement = 'top', arrow = true }: TooltipPopupProps) {
@@ -26,17 +24,17 @@ export function TooltipPopup({ content, children, placement = 'top', arrow = tru
         popper: arrow ? undefined : { modifiers: [{ name: 'offset', options: { offset: [0, 8] } }] },
         tooltip: {
           sx: {
-            bgcolor: TOOLTIP_BG,
-            color: '#fff',
+            bgcolor: TOOLTIP_COLORS.background,
+            color: TOOLTIP_COLORS.text,
             fontSize: 12.5,
             fontWeight: 500,
             px: 1.25,
             py: 0.75,
             borderRadius: CONTROL_RADIUS,
-            boxShadow: '0 4px 14px rgba(16, 26, 54, 0.25)',
+            boxShadow: TOOLTIP_COLORS.shadow,
           },
         },
-        arrow: { sx: { color: TOOLTIP_BG } },
+        arrow: { sx: { color: TOOLTIP_COLORS.background } },
       }}
     >
       {children}

@@ -79,13 +79,13 @@ describe('Role & Permission Management pages', () => {
   it('adds and removes permissions after confirming; ones the user lacks cannot be added', async () => {
     const app = renderApp('/roles/12');
     cleanup = app.cleanup;
-    const assigned = await screen.findByRole('checkbox', { name: /Read users/ }, SLOW);
+    const assigned = await screen.findByLabelText(/Read users/, {}, SLOW);
     expect(assigned).toBeChecked();
-    expect(screen.getByRole('checkbox', { name: /Delete partner/ })).toBeDisabled(); // the user lacks delete-partner
+    expect(screen.getByLabelText(/Delete partner/)).toBeDisabled(); // the user lacks delete-partner
     expect(screen.getByRole('button', { name: 'Save permissions' })).toBeDisabled();
 
     await user.click(assigned); // remove
-    await user.click(screen.getByRole('checkbox', { name: /Read user\b/ })); // add
+    await user.click(screen.getByLabelText(/Read user(?!s)/)); // add
     await user.click(screen.getByRole('button', { name: 'Save permissions' }));
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toHaveTextContent(/Add: Read user.*Remove: Read users/s);
@@ -97,23 +97,24 @@ describe('Role & Permission Management pages', () => {
     expect(body(sent)).toEqual([22]);
   }, 30000);
 
+  // Label lookups: on this page they are many times faster than getByRole.
   it('selects and clears a whole group, leaving out permissions the user lacks', async () => {
     const extra = { id: 24, name: 'Export users', value: 'export-users', description: null };
     const app = renderApp('/roles/12', ADMIN, Role.ADMIN, (c) => (c.url === API_URLS.PERMISSIONS ? ok([...PERMISSION_ROWS, extra]) : server(c)));
     cleanup = app.cleanup;
-    const users = within(await screen.findByRole('group', { name: 'Users permissions' }, SLOW));
-    const all = users.getByRole('checkbox', { name: /^Users/ });
+    const users = within(await screen.findByLabelText('Users permissions', {}, SLOW));
+    const all = users.getByLabelText(/^Users/);
     expect(all).toHaveAttribute('data-indeterminate', 'true'); // only Read users is assigned
 
     await user.click(all);
-    expect(users.getByRole('checkbox', { name: /Read users/ })).toBeChecked();
-    expect(users.getByRole('checkbox', { name: /Read user\b/ })).toBeChecked();
-    expect(users.getByRole('checkbox', { name: /Export users/ })).not.toBeChecked(); // the user lacks export-users
-    expect(screen.getByRole('checkbox', { name: /^Partners/ })).toBeDisabled();
+    expect(users.getByLabelText(/Read users/)).toBeChecked();
+    expect(users.getByLabelText(/Read user(?!s)/)).toBeChecked();
+    expect(users.getByLabelText(/Export users/)).not.toBeChecked(); // the user lacks export-users
+    expect(within(screen.getByLabelText('Partners permissions')).getByLabelText(/^Partners/)).toBeDisabled();
 
     await user.click(all);
-    expect(users.getByRole('checkbox', { name: /Read users/ })).not.toBeChecked();
-    expect(users.getByRole('checkbox', { name: /Read user\b/ })).not.toBeChecked();
+    expect(users.getByLabelText(/Read users/)).not.toBeChecked();
+    expect(users.getByLabelText(/Read user(?!s)/)).not.toBeChecked();
   }, 30000);
 
   it('shows permissions read-only to users who may not assign them', async () => {

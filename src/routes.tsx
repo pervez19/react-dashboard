@@ -27,6 +27,7 @@ const RoleListPage = lazy(() => import('./features/roles/components/RoleListPage
 const RoleFormPage = lazy(() => import('./features/roles/components/RoleFormPage'));
 const RoleDetailsPage = lazy(() => import('./features/roles/components/RoleDetailsPage'));
 const PermissionListPage = lazy(() => import('./features/roles/components/PermissionListPage'));
+const Welcome = lazy(() => import('./core/components/Welcome/Welcome'));
 const NotFound = lazy(() => import('./core/components/NotFound/NotFound'));
 
 /** Each page needs its permission (the backend checks it again). */
@@ -82,6 +83,7 @@ export const routes: RouteObject[] = [
       {
         element: <DashboardLayout />,
         children: [
+          { path: ROUTES.WELCOME, element: <Welcome /> },
           ...partnerOrganizationRoutes,
           ...accessManagementRoutes,
           {

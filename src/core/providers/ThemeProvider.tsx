@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { Box, CssBaseline, ThemeProvider as MuiThemeProvider, createTheme, lighten } from '@mui/material';
+import { Box, CssBaseline, ThemeProvider as MuiThemeProvider, createTheme } from '@mui/material';
 import CheckIcon from '@mui/icons-material/Check';
 import RemoveIcon from '@mui/icons-material/Remove';
-import { BRAND_COLOR, CONTROL_HEIGHT, CONTROL_RADIUS, BUTTON_GRADIENT, BUTTON_SHADOW, CARD_SHADOW, INPUT_GRADIENT, INPUT_SHADOW, POPUP_SHADOW, BUTTON_HOVER_FILTER, INPUT_FOCUS_BORDER_WIDTH, PRESS_TRANSLATE, PRESSED_SHADOW, SOFT_PRESSED_SHADOW, SOFT_RAISED_SHADOW, raisedGradient, raisedShadow, USE_GLOSSY_THEME, GLOSS_OVERLAY, NEUTRAL_RAISED_SHADOW, TEXT_SHADOW_LIGHT, TEXT_SHADOW_DARK, BUTTON_TEXT_SHADOW } from '../constants/themeConstants';
+import { APP_COLORS, CONTROL_HEIGHT, CONTROL_RADIUS, BUTTON_GRADIENT, BUTTON_SHADOW, CARD_SHADOW, INPUT_GRADIENT, INPUT_SHADOW, POPUP_SHADOW, BUTTON_HOVER_FILTER, INPUT_FOCUS_BORDER_WIDTH, PRESS_TRANSLATE, PRESSED_SHADOW, SOFT_PRESSED_SHADOW, SOFT_RAISED_SHADOW, raisedGradient, raisedShadow, USE_GLOSSY_THEME, GLOSS_OVERLAY, NEUTRAL_RAISED_SHADOW, TEXT_SHADOW_LIGHT, TEXT_SHADOW_DARK, BUTTON_TEXT_SHADOW } from '../constants/themeConstants';
 
 // 13px text is about 19px tall; the rest of the input height is split above and below it.
 const INPUT_PADDING_Y = (CONTROL_HEIGHT - 19) / 2;
@@ -31,28 +31,22 @@ const switchTransition = (property: string) => ({
   '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
 });
 
+/** Hands the app's colours to MUI. `default` and `paper` are the same on purpose: one background for pages and cards. */
+const toPalette = (colors: typeof APP_COLORS.light | typeof APP_COLORS.dark) => ({
+  primary: { main: colors.brand },
+  secondary: { main: colors.accent },
+  background: { default: colors.background, paper: colors.background },
+  text: { primary: colors.text, secondary: colors.textSoft },
+  divider: colors.line,
+  action: { hover: colors.backgroundSoft, selected: colors.backgroundSelected },
+});
+
 // Material Design 3-ish defaults; light/dark follow the OS and can be toggled (theme switch in the SideMenu).
 const theme = createTheme({
   cssVariables: { colorSchemeSelector: 'class' },
   colorSchemes: {
-    light: {
-      palette: {
-        primary: { main: BRAND_COLOR },
-        secondary: { main: '#00897b' },
-        background: { default: '#f4f6fb', paper: '#ffffff' },
-        text: { primary: '#172036', secondary: '#5b6478' },
-        divider: '#e4e8f0',
-      },
-    },
-    dark: {
-      palette: {
-        // Lighter shade so it reads on the dark background.
-        primary: { main: lighten(BRAND_COLOR, 0.4) },
-        secondary: { main: '#4db6ac' },
-        background: { default: '#0e1320', paper: '#161d2e' },
-        divider: '#263049',
-      },
-    },
+    light: { palette: toPalette(APP_COLORS.light) },
+    dark: { palette: toPalette(APP_COLORS.dark) },
   },
   shape: { borderRadius: 10 },
   typography: {

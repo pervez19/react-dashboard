@@ -22,6 +22,15 @@ export interface NavItem {
   permissions?: readonly string[];
 }
 
+/** A menu entry that opens a submenu. Shown when the user may see at least one of its items. */
+export interface NavGroup {
+  label: string;
+  icon: ReactNode;
+  items: readonly NavItem[];
+  /** `to` of the item whose page opens with the submenu. Default (also when the user may not see that item): the first one. */
+  defaultTo?: string;
+}
+
 /** Every backend response: `{ status: "success", message, data }`. */
 export interface ApiResponse<T> {
   status: string;

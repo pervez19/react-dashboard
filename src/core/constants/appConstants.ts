@@ -4,6 +4,7 @@ export const ROUTES = {
   // The site's base URL is the login page; signed-in users are sent on to the dashboard (NoAuthGuard).
   LOGIN: '/',
   REGISTER: '/register',
+  WELCOME: '/welcome',
   DASHBOARD: '/dashboard',
   UNAUTHORIZED: '/unauthorized',
 

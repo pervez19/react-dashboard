@@ -1,4 +1,6 @@
+import { alpha, lighten } from '@mui/material/styles';
 import { ButtonType } from '../enums/ButtonTypeEnum';
+import { COLOR_COMBOS } from './colorCombos';
 
 /**
  * The app's look in one place. Change a value here and every button, input, select, filter and tooltip follows.
@@ -10,11 +12,44 @@ import { ButtonType } from '../enums/ButtonTypeEnum';
  */
 export const USE_GLOSSY_THEME = true;
 
+/** The app's colours: 'navyPurple', 'graphiteBlue', 'forestTeal' or 'espressoCopper' (see colorCombos). */
+const COLOR_COMBO: keyof typeof COLOR_COMBOS = 'navyPurple';
+const COMBO = COLOR_COMBOS[COLOR_COMBO];
+
 /** The value when the glossy theme is on; otherwise undefined, so MUI / the component keeps its normal style. */
 const glossy = <T,>(value: T) => (USE_GLOSSY_THEME ? value : undefined);
 
 /** Buttons, links, focus rings, selected states. Dark mode uses a lighter shade of it automatically. */
-export const BRAND_COLOR = USE_GLOSSY_THEME ? '#5b5bf0' : '#2557d6';
+export const BRAND_COLOR = USE_GLOSSY_THEME ? COMBO.brand : '#2557d6';
+/** The brand colour on dark backgrounds: a lighter shade, so it stays readable. */
+const BRAND_COLOR_ON_DARK = lighten(BRAND_COLOR, 0.4);
+
+/** All background, text and line colours of the app, from the chosen COLOR_COMBO. */
+export const APP_COLORS = {
+  light: {
+    brand: BRAND_COLOR,
+    accent: '#00897b',
+    /** Pages, submenu, reports, cards, dropdowns and dialogs. */
+    background: COMBO.light.background,
+    /** Table headings, group headings, and rows and menu items under the mouse. */
+    backgroundSoft: COMBO.light.soft,
+    /** The current menu item and selected rows. */
+    backgroundSelected: alpha(BRAND_COLOR, 0.07),
+    text: COMBO.light.text,
+    textSoft: COMBO.light.textSoft,
+    line: COMBO.light.line,
+  },
+  dark: {
+    brand: BRAND_COLOR_ON_DARK,
+    accent: '#4db6ac',
+    background: COMBO.dark.background,
+    backgroundSoft: COMBO.dark.soft,
+    backgroundSelected: alpha(BRAND_COLOR_ON_DARK, 0.16),
+    text: COMBO.dark.text,
+    textSoft: COMBO.dark.textSoft,
+    line: COMBO.dark.line,
+  },
+} as const;
 
 /** Glossy "raised" fill for filled buttons (Danger): lighter on top, the colour at the bottom. */
 export const raisedGradient = (color: string) => glossy(`linear-gradient(color-mix(in srgb, ${color}, #fff 20%), ${color})`);
@@ -24,8 +59,8 @@ export const raisedShadow = (color: string) =>
   glossy(`inset 0 1px 0 #ffffff59, inset 0 -2px 0 #0003, 0 1px 2px #0006, 0 8px 24px -6px color-mix(in srgb, ${color} 60%, transparent)`);
 
 /** Primary button, exactly as designed. */
-export const BUTTON_GRADIENT = glossy('linear-gradient(#7c7cff, #5b5bf0)');
-export const BUTTON_SHADOW = glossy('inset 0 1px 0 #ffffff59, inset 0 -2px 0 #0003, 0 1px 2px #0006, 0 8px 24px -6px #5b5bf099');
+export const BUTTON_GRADIENT = glossy(`linear-gradient(${COMBO.brandTop}, ${COMBO.brand})`);
+export const BUTTON_SHADOW = glossy(`inset 0 1px 0 #ffffff59, inset 0 -2px 0 #0003, 0 1px 2px #0006, 0 8px 24px -6px ${BRAND_COLOR}99`);
 /** The gradient covers MUI's hover colour, so the primary button darkens a touch instead. */
 export const BUTTON_HOVER_FILTER = glossy('brightness(0.95)');
 
@@ -43,7 +78,7 @@ export const SOFT_PRESSED_SHADOW = glossy('inset 0 2px 4px #0002');
  * Built on the paper colour, so it works in light and dark mode.
  */
 export const INPUT_GRADIENT = glossy(`linear-gradient(var(--mui-palette-background-paper), color-mix(in srgb, var(--mui-palette-background-paper), ${BRAND_COLOR} 5%))`);
-export const INPUT_SHADOW = glossy('inset 0 1px 0 #ffffff59, inset 0 -2px 0 #0000000d, 0 1px 2px #0000001f, 0 8px 24px -6px #5b5bf01f');
+export const INPUT_SHADOW = glossy(`inset 0 1px 0 #ffffff59, inset 0 -2px 0 #0000000d, 0 1px 2px #0000001f, 0 8px 24px -6px ${BRAND_COLOR}1f`);
 /** Focused input border: thin 1px like an open filter button (MUI default is 2px). */
 export const INPUT_FOCUS_BORDER_WIDTH = glossy(1);
 
@@ -53,10 +88,10 @@ export const statusGradient = (color: string) =>
 export const STATUS_SHADOW = glossy('inset 0 1px 0 #ffffff59, inset 0 -1px 0 #0000001a, 0 1px 2px #0000001f');
 
 /** Cards / page boxes (outlined Paper): top highlight, faint edge and a soft purple glow. */
-export const CARD_SHADOW = glossy('inset 0 1px 0 #ffffff59, 0 1px 2px #0000000d, 0 8px 24px -12px #5b5bf033');
+export const CARD_SHADOW = glossy(`inset 0 1px 0 #ffffff59, 0 1px 2px #0000000d, 0 8px 24px -12px ${BRAND_COLOR}33`);
 
 /** Dropdown lists, menus, popovers. */
-export const POPUP_SHADOW = glossy('0 1px 2px #0002, 0 12px 32px -8px #5b5bf04d');
+export const POPUP_SHADOW = glossy(`0 1px 2px #0002, 0 12px 32px -8px ${BRAND_COLOR}4d`);
 
 /**
  * All normal text: a soft 1px highlight under the letters, the "embossed" glossy feel.
@@ -87,20 +122,23 @@ export const NEUTRAL_RAISED_SHADOW = glossy('inset 0 1px 0 #ffffff59, inset 0 -2
 /** Cancel buttons and text row actions: outlined in the glossy theme, plain text otherwise. */
 export const SOFT_BUTTON_TYPE = USE_GLOSSY_THEME ? ButtonType.SECONDARY : ButtonType.TEXT;
 
-/**
- * Left side menu colours, all in one place. Fixed (not from the light/dark theme): the rail is near-black in both modes.
- * Soft contrast on purpose: pure white on pure black is tiring to look at.
- */
+/** Left side menu colours, the same in light and dark mode. */
 export const SIDE_MENU_COLORS = {
-  background: '#141414',
-  divider: 'rgba(255, 255, 255, 0.12)',
-  icon: '#c8c8c8',
+  background: COMBO.menu.background,
+  divider: 'rgba(255, 255, 255, 0.14)',
+  icon: COMBO.menu.icon,
   iconActive: '#ffffff',
   hover: 'rgba(255, 255, 255, 0.08)',
   /** Current page and the avatar. */
-  active: '#3a3a3a',
+  active: COMBO.menu.active,
   toggleTrack: 'rgba(255, 255, 255, 0.12)',
-  toggleKnob: '#5a5a5a',
+  toggleKnob: COMBO.menu.knob,
+} as const;
+
+export const TOOLTIP_COLORS = {
+  background: COMBO.menu.background,
+  text: '#ffffff',
+  shadow: '0 4px 14px rgba(0, 0, 0, 0.25)',
 } as const;
 
 /** Corner radius of buttons, icon buttons, inputs, selects, filters and tooltips. */
